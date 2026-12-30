@@ -25,8 +25,9 @@ const SPONSORS_URL = "https://github.com/sponsors/thoughtsunificator"
  * @param {import("../../debug.js").DebugLog} [handlers.debugLog]
  * @param {function(): string} [handlers.getDebugReport]
  * @param {function(): object} [handlers.onSnapshot]
+ * @param {{previous: string, current: string}|null} [handlers.updateInfo] - Set after a userscript version change
  */
-function OSD(document, { onToggle, onTour = null, debugLog = null, getDebugReport = null, onSnapshot = null }) {
+function OSD(document, { onToggle, onTour = null, debugLog = null, getDebugReport = null, onSnapshot = null, updateInfo = null }) {
 	ensureStyles(document)
 	this.document = document
 	this.debugLog = debugLog
@@ -104,7 +105,34 @@ function OSD(document, { onToggle, onTour = null, debugLog = null, getDebugRepor
 		createLinkElement(document, "idmu-donate-link", "heart", t("ui.donate"), SPONSORS_URL),
 	)
 
-	this.menuElement.append(header, actionRow, infoElement, toolbar, links)
+	let updateNotice = null
+	if(updateInfo?.current) {
+		updateNotice = document.createElement("div")
+		updateNotice.id = "idmu-update-notice"
+		updateNotice.className = "idmu-update-notice"
+		updateNotice.setAttribute("role", "status")
+		const noticeText = document.createElement("span")
+		noticeText.className = "idmu-update-notice-text"
+		noticeText.textContent = t("ui.updated", { version: updateInfo.current })
+		const reviewButton = document.createElement("button")
+		reviewButton.id = "idmu-update-whats-new"
+		reviewButton.type = "button"
+		reviewButton.textContent = t("ui.whatsNew")
+		applyButtonStyle(reviewButton, BUTTON_STYLE.SECONDARY)
+		reviewButton.addEventListener("click", () => {
+			this.positionPanels()
+			if(!this.changelog.isVisible()) this.changelog.toggle()
+		})
+		const dismissButton = document.createElement("button")
+		dismissButton.id = "idmu-update-dismiss"
+		dismissButton.type = "button"
+		dismissButton.textContent = "×"
+		dismissButton.setAttribute("aria-label", t("ui.close"))
+		applyButtonStyle(dismissButton, BUTTON_STYLE.SECONDARY)
+		dismissButton.addEventListener("click", () => updateNotice.remove())
+		updateNotice.append(noticeText, reviewButton, dismissButton)
+	}
+	this.menuElement.append(...[header, updateNotice, actionRow, infoElement, toolbar, links].filter(Boolean))
 	this.root.append(this.menuElement, this.changelog.root, this.debugPanel.root)
 	this.setProgress({ unsent: 0, failures: 0 })
 

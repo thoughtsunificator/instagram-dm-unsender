@@ -67,6 +67,23 @@ test("OSD shows GitHub and donation links in the menu", t => {
 	t.is(donate.textContent, "Donate")
 })
 
+test("OSD shows an update notice with What's new and dismiss controls", t => {
+	const osd = createOSD(t, { onToggle: () => {}, updateInfo: { previous: "0.7.2", current: "0.7.3" } })
+	const notice = t.context.document.getElementById("idmu-update-notice")
+	t.not(notice, null)
+	t.true(notice.textContent.includes("Updated to v0.7.3"))
+	t.false(osd.changelog.isVisible())
+	t.context.document.getElementById("idmu-update-whats-new").click()
+	t.true(osd.changelog.isVisible())
+	t.context.document.getElementById("idmu-update-dismiss").click()
+	t.is(t.context.document.getElementById("idmu-update-notice"), null)
+})
+
+test("OSD shows no update notice without a version change", t => {
+	createOSD(t)
+	t.is(t.context.document.getElementById("idmu-update-notice"), null)
+})
+
 test("OSD shows the run counts and toggles the What's new panel", t => {
 	const osd = createOSD(t)
 	t.is(osd.progressElement.textContent, "0 unsent · 0 failed")

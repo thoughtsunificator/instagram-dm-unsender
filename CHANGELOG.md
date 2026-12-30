@@ -19,6 +19,7 @@ Shown in the "What's new" panel of the userscript.
 - Prepare CrowdTranslate translation workflow: flat JSON export/import, catalog labels for Instagram menu matching and updated translator manual
 - Link the public CrowdTranslate project in README and translator manual
 - Document the end-to-end design in `documentation/design.md` and automate `preview.gif` generation from the synthetic UI preview
+- Record the last seen userscript version locally and show a one-time update notice with a What's new button after an update
 - Add GitHub and GitHub Sponsors links to the IDMU menu, userscript metadata and README
 - Scope the unsend menu and confirmation dialog lookup to overlays opened for the current message, and ignore stale menus or dialogs
 - Detect a conversation switch even when Instagram reuses the messages container under a new URL

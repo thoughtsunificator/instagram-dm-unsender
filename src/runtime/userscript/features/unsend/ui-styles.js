@@ -130,6 +130,9 @@ const CSS = `
 	color: var(--idmu-button-text);
 	box-shadow: 0 5px 14px rgba(237, 73, 86, 0.28);
 }
+.idmu-update-notice { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--idmu-panel-border); border-radius: 12px; background: var(--idmu-accent-soft); font-size: 12px; }
+.idmu-update-notice-text { flex: 1 1 auto; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.idmu-update-notice .idmu-btn { flex: 0 0 auto; padding: 5px 8px; font-size: 11.5px; }
 .idmu-toolbar { display: flex; gap: 6px; }
 .idmu-toolbar .idmu-btn { flex: 1 1 0; min-width: 0; padding: 7px 6px; font-size: 11.5px; gap: 4px; }
 .idmu-toolbar .idmu-btn .idmu-icon { width: 14px; height: 14px; }

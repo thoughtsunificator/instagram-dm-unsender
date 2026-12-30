@@ -5,6 +5,7 @@ import { UnsendWorkflow } from "../../../../unsend-workflow/unsend-workflow.js"
 import { OSD } from "./osd.js"
 import { t } from "../../../../i18n/i18n.js"
 import { DebugLog, installDebugGlobal, snapshotThread } from "../../debug.js"
+import { checkVersionUpdate } from "../../version.js"
 import { createTour, shouldShowTour } from "./tour.js"
 
 export { UnsendFeature }
@@ -26,6 +27,7 @@ function UnsendFeature(window) {
 	this.tour = null
 	this.workflow = null
 	this.lastWorkflowState = null
+	this.updateInfo = checkVersionUpdate(window)
 	this.debugLog = new DebugLog()
 	this.navigation.on("enter", thread => this.onEnterThread(thread))
 	this.navigation.on("leave", () => this.onLeaveThread())
@@ -69,6 +71,7 @@ UnsendFeature.prototype.onEnterThread = function(thread) {
 		debugLog: this.debugLog,
 		getDebugReport: () => this.buildDebugReport(),
 		onSnapshot: () => snapshotThread(this.thread),
+		updateInfo: this.updateInfo,
 	})
 	this.osd.render()
 	this.installTestApi()

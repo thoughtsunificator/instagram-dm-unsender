@@ -20,6 +20,7 @@ import serve from "rollup-plugin-serve"
 import { parseChangelog } from "./src/changelog/parse-changelog.js"
 
 const CHANGELOG_MODULE = "src/runtime/userscript/changelog.js"
+const VERSION_MODULE = "src/runtime/userscript/version.js"
 
 const isProduction = process.env.BUILD === "production"
 const isDevelopment = !isProduction
@@ -57,6 +58,18 @@ export default {
 				this.addWatchFile("./CHANGELOG.md")
 				const entries = parseChangelog(fs.readFileSync("./CHANGELOG.md", "utf8"))
 				return code.replace("const CHANGELOG = []", `const CHANGELOG = ${JSON.stringify(entries)}`)
+			}
+		},
+		{
+			/** Fills the VERSION constant of version.js from package.json */
+			name: "idmu-version",
+			transform(code, id) {
+				if(!id.replace(/\\/g, "/").endsWith(VERSION_MODULE)) {
+					return null
+				}
+				this.addWatchFile("./package.json")
+				const version = JSON.parse(fs.readFileSync("./package.json", "utf8")).version
+				return code.replace("const VERSION = \"\"", `const VERSION = ${JSON.stringify(version)}`)
 			}
 		},
 		nodeResolve(),

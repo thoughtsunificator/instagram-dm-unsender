@@ -11,6 +11,7 @@ export const fr = {
 	"ui.github": "GitHub",
 	"ui.donate": "Faire un don",
 	"ui.whatsNew": "Nouveautés",
+	"ui.updated": "Mis à jour en v{version}",
 	"ui.close": "Fermer",
 	"ui.noChanges": "Aucune modification enregistrée pour l’instant.",
 	"ui.debug": "Débogage",

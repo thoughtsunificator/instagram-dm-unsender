@@ -37,6 +37,8 @@ On first run, a short tour highlights the menu controls and explains how each st
 
 The **Tour** button in the menu opens the tour again at any time. **What's new** shows recent changes, and **Debug** opens the log and the button to copy a debug report.
 
+After IDMU updates to a new version, the menu shows a short **Updated to v…** notice with a **What's new** button and a close button. IDMU remembers the last seen version in the browser, so the notice appears once per update.
+
 ![Interactive tour](images/idmu-tour.png)
 
 ![IDMU menu](images/idmu-menu.png)

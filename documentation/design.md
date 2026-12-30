@@ -87,6 +87,8 @@ The interactive tour (`tour.js`) has five steps: welcome, the unsend button, sta
 
 Per-message removal badges are DOM decorations created by `UnsendWorkflow`: active (blue), done (green) and failed (red) with a removal-order number. They are removed when a run clears stale markers or is aborted mid-message.
 
+Version tracking (`version.js`): the build injects `VERSION` from `package.json`. On startup `UnsendFeature` compares it with `localStorage["idmu_version_seen_v1"]`, stores the current version, and passes an `updateInfo` object to the OSD when the version changed. The OSD then shows a one-time notice with the new version, a **What's new** button that opens the changelog panel, and a dismiss button. First install stores the version without showing a notice.
+
 ## 6. Workflow engine
 
 `Workflow` (`src/workflow/workflow.js`) is the base for every unit of work:
