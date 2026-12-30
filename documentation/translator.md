@@ -11,12 +11,12 @@ idmu looks at `<html lang>` of the page, then at the browser languages, and take
 
 ## Translate with CrowdTranslate
 
-The project uses [CrowdTranslate](https://www.crowdtranslate.net/) so users can propose translations and upvote existing ones. It needs only a JSON file, and the free plan covers up to 200 strings.
+The project uses [CrowdTranslate](https://www.crowdtranslate.net/) so users can propose translations and upvote existing ones. It needs only a JSON file, and the free plan covers up to 200 strings. The public translation page is [IDMU - Instagram DM Unsender](https://www.crowdtranslate.net/contribute/cmyad9mb40003hglg8a79gjwl/).
 
 ### Maintainer: publish the source strings
 
 1. Run `npm run i18n:export`. It writes flat JSON files to `translations/` (`en.json` is the source, other languages are existing catalogs).
-2. In CrowdTranslate, create a project and upload `translations/en.json` as a localization file. Publish the project and share its public translation link.
+2. The project is published on CrowdTranslate. To update it, upload `translations/en.json` as a newer localization file version; CrowdTranslate carries existing translations over. If you start a new project, create it, upload `translations/en.json`, publish it and update the public link here and in `README.md`.
 3. When contributors have translated a language, export its JSON from CrowdTranslate and save it in `translations/<code>.json` (for example `translations/de.json`).
 4. Run `npm run i18n:import`. It rewrites `src/i18n/locales/<code>.js` and regenerates `src/i18n/locales/index.js` so the new language is registered automatically.
 5. Run `npm test` and `npm run build`.
@@ -25,7 +25,7 @@ After changing a string in `src/i18n/locales/en.js`, run `npm run i18n:export` a
 
 ### Contributor: add or fix a translation
 
-Open the public CrowdTranslate link, choose your language, then translate missing strings or upvote a better existing translation. Keep keys and `{placeholders}` unchanged. For `instagram.*` keys, use the exact text Instagram shows in the same language for the Unsend menu item, the Cancel button and the "more options" button; check it on a real account before removing any `(unverified)` note in the built-in list.
+Open the [public CrowdTranslate page](https://www.crowdtranslate.net/contribute/cmyad9mb40003hglg8a79gjwl/), choose your language, then translate missing strings or upvote a better existing translation. Keep keys and `{placeholders}` unchanged. For `instagram.*` keys, use the exact text Instagram shows in the same language for the Unsend menu item, the Cancel button and the "more options" button; check it on a real account before removing any `(unverified)` note in the built-in list.
 
 ## Editing catalogs directly
 
