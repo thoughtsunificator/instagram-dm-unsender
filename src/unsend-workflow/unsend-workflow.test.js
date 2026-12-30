@@ -4,6 +4,7 @@ import { Thread } from "../instagram/thread.js"
 import { MessagesWrapper } from "../instagram/messages-wrapper.js"
 import { UnsendWorkflow } from "./unsend-workflow.js"
 import { LoadMessages } from "./load-messages.js"
+import { setLocale } from "../i18n/i18n.js"
 
 const FAST = { minDelayMs: 0, maxDelayMs: 0, rescanAttempts: 0, failureBackoffMs: 0, rateLimitBackoffMs: 0, rescanDelayMs: 0 }
 
@@ -67,6 +68,34 @@ test("UnsendWorkflow stop aborts the run", async t => {
 	const result = await workflow.run()
 	t.is(result.outcome, "aborted")
 	t.is(result.unsent, 0)
+})
+
+test("UnsendWorkflow keeps the scan position after an unsend", async t => {
+	const { thread } = createThread(t)
+	thread.messagesWrapper.lastScrollTop = 123
+	const workflow = new UnsendWorkflow(thread, FAST)
+	let positionAtUnsent = null
+	workflow.on("metrics", metric => {
+		if(metric.name === "unsent") {
+			positionAtUnsent = thread.messagesWrapper.lastScrollTop
+		}
+	})
+	await workflow.run()
+	t.is(positionAtUnsent, 123)
+})
+
+test("UnsendWorkflow labels the removal-order badge in the page language", async t => {
+	setLocale("fr")
+	try {
+		const { thread, root } = createThread(t, { count: 0 })
+		const row = t.context.document.createElement("div")
+		row.innerHTML = "<div role=\"none\" style=\"justify-content: flex-end\"><span>Failing</span></div>"
+		root.append(visible(row))
+		await new UnsendWorkflow(thread, { ...FAST, maxConsecutiveFailures: 1 }).run()
+		t.is(row.querySelector("[id^='idmu-badge-']").textContent, "#1 échec")
+	} finally {
+		setLocale(null)
+	}
 })
 
 test("LoadMessages returns the number of pages loaded", async t => {

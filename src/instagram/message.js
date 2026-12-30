@@ -2,7 +2,7 @@ import { WorkflowElement } from "../workflow/workflow-element.js"
 import { sleep } from "../workflow/timing.js"
 import { hoverIn, hoverOut } from "./mutations.js"
 import { dismissStaleOverlays } from "./overlays.js"
-import { UNSEND_TEXT_VARIANTS, LABEL_PATTERNS } from "./messages.js"
+import { UNSEND_TEXT_VARIANTS, LABEL_PATTERNS, isCancelText } from "./messages.js"
 
 export { Message, findActionButton, findUnsendMenuItem, findConfirmUnsendButton, collectHoverTargets, isUnsendText }
 
@@ -38,16 +38,6 @@ function normalizeText(text) {
 function isUnsendText(text) {
 	const normalized = normalizeText(text)
 	return UNSEND_TEXT_VARIANTS.some(variant => normalized === variant)
-}
-
-/**
- * @param {string|null} text
- * @returns {boolean}
- */
-function isCancelText(text) {
-	const normalized = normalizeText(text)
-	return ["cancel", "annuler", "annulla", "abbrechen", "cancelar", "anuluj", "abbrechen", "iptal", "취소", "キャンセル", "取消"]
-		.some(label => normalized === label || normalized.includes(label))
 }
 
 /**

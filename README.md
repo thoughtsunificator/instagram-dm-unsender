@@ -40,7 +40,7 @@ This script is meant to be run on the page that lists the message threads.
 
 > This showcases a very simple case where two users are logged to instagram using two distinct browser windows, the user on the right side is the one that's unsending its messages, as you can see, they are removed as well for the user on the left side.
 
-Click [here](./src/ui/default/README.md) to read about the default unsend strategy/workflow.
+Click [here](./src/workflow/README.md) to read about the default unsend strategy/workflow.
 
 ⚠️ Instagram has rate limits. After a certain number of messages, you might get temporarily blocked from unsending another message for a period of time. You can confirm this by manually unsending a message, if it fails then you might have been temporarily blocked.
 

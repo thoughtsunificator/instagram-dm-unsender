@@ -32,6 +32,10 @@ export const en = {
 	"workflow.failedRetry": "Failed ({failures}/{max}), retrying in {seconds}s...",
 	"workflow.retrying": "Retrying in {seconds}s ({attempt}/{retries})...",
 
+	"badge.unsending": "#{count} unsending",
+	"badge.unsent": "#{count} unsent",
+	"badge.failed": "#{count} failed",
+
 	"summary.done": { one: "Done. {count} message unsent.", other: "Done. {count} messages unsent." },
 	"summary.aborted": { one: "Aborted. {count} message unsent.", other: "Aborted. {count} messages unsent." },
 	"summary.errored": { one: "Errored. {count} message unsent.", other: "Errored. {count} messages unsent." },

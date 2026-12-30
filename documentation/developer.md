@@ -121,11 +121,20 @@ In addition to the dot files which contain the tooling configurations the applic
 
 ### `src/`
 
+The source is split in layers, from the lowest to the highest. A layer only imports from the layers below it. The full table is in [src/README.md](../src/README.md):
+
 ```
-├── model - models, bindings event listeners and their tests
-└── object - observable classes and their tests
-└── persistence - anything related to data persistence
+├── event - Observable event emitter
+├── dom - generic DOM helpers (wait for, click and wait)
+├── workflow - generic workflow system (abort, retry, metrics, timing, WorkflowElement)
+├── i18n - translations and locale catalogs
+├── changelog - CHANGELOG.md parser for the What's new panel
+├── instagram - Instagram's DOM objects (Thread, MessagesWrapper, Message, labels, overlays)
+├── unsend-workflow - workflows: LoadMessages, MessageUnsend, MessageValidateUnsend, UnsendWorkflow
+└── runtime - userscript runtime: page navigation, features, OSD
 ```
+
+The workflow design is described in [src/workflow/README.md](../src/workflow/README.md).
 
 ## Testing
 

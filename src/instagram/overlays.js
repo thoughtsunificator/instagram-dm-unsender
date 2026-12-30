@@ -1,14 +1,6 @@
-export { dismissStaleOverlays, dismissOverlays }
+import { isCancelText } from "./messages.js"
 
-/**
- * @param {string|null} text
- * @returns {boolean}
- */
-function looksLikeCancel(text) {
-	const normalized = (text ?? "").normalize("NFC").replace(/\s+/g, " ").trim().toLowerCase()
-	return ["cancel", "annuler", "annulla", "abbrechen", "cancelar", "anuluj", "iptal", "취소", "キャンセル", "取消", "close", "fermer", "chiudi"]
-		.some(label => normalized === label || normalized.includes(label))
-}
+export { dismissStaleOverlays, dismissOverlays }
 
 /**
  * Closes whatever dialog or dropdown is left open by a previous (possibly failed) action.
@@ -25,7 +17,7 @@ function dismissStaleOverlays(document) {
 		if(document.querySelector("[role=dialog]")) {
 			const dialog = document.querySelector("[role=dialog]")
 			const buttons = [...(dialog?.querySelectorAll("button, [role=button]") || [])]
-			const cancel = buttons.find(btn => looksLikeCancel(btn.textContent))
+			const cancel = buttons.find(btn => isCancelText(btn.textContent))
 			if(cancel) {
 				console.debug("[idmu] Dismissing stale dialog via cancel button")
 				cancel.click()
@@ -58,7 +50,7 @@ async function dismissOverlays(document, wait) {
 	// Last resort: if still open, try a cancel-looking button, never a confirm-looking first button.
 	const dialog = document.querySelector("[role=dialog]")
 	const buttons = [...(dialog?.querySelectorAll("button, [role=button]") || [])]
-	const cancel = buttons.find(btn => looksLikeCancel(btn.textContent))
+	const cancel = buttons.find(btn => isCancelText(btn.textContent))
 	if(cancel) {
 		cancel.click()
 		await wait(200)

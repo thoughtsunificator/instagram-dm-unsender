@@ -1,6 +1,9 @@
 export {
 	UNSEND_TEXT_VARIANTS,
-	LABEL_PATTERNS
+	MORE_OPTIONS_LABELS,
+	LABEL_PATTERNS,
+	CANCEL_TEXT_VARIANTS,
+	isCancelText
 }
 
 /**
@@ -65,3 +68,29 @@ const LABEL_PATTERNS = [
 	...MORE_OPTIONS_LABELS.map(label => `[aria-label*='${label.replace(/'/g, "\\'")}']`),
 ]
 
+/**
+ * Words of a non-destructive dialog button (cancel, close...), one per UI language.
+ * Used to dismiss a stale dialog and to avoid confirming a destructive action by mistake.
+ */
+const CANCEL_TEXT_VARIANTS = [
+	"cancel", "annuler", "annulla", "abbrechen", "cancelar", "anuluj", "iptal",
+	"취소", "キャンセル", "取消", "close", "fermer", "chiudi", "cerrar", "fechar",
+	"schließen", "zamknij", "sluiten", "kapat", "закрыть", "отмена", "닫기", "关闭",
+]
+
+/**
+ * @param {string|null} text
+ * @returns {boolean} true when text is (or contains) a cancel/close label
+ */
+function isCancelText(text) {
+	const normalized = normalizeText(text)
+	return CANCEL_TEXT_VARIANTS.some(label => normalized === label || normalized.includes(label))
+}
+
+/**
+ * @param {string|null} text
+ * @returns {string}
+ */
+function normalizeText(text) {
+	return (text ?? "").normalize("NFC").replace(/[‘’]/g, "'").replace(/\s+/g, " ").trim().toLocaleLowerCase()
+}

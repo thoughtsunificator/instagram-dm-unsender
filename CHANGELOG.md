@@ -19,3 +19,6 @@ Shown in the "What's new" panel of the userscript.
 - The interface follows the page language and falls back to English; the "Unsend" menu label is recognised in more languages
 - The status line shows live progress: unsent and failed counts during a run
 - "What's new" button lists the changes of each version
+- Resume the message scan from the last scroll position instead of scrolling back to the newest messages after each unsend
+- Removal-order badges are translated like the rest of the interface
+- Stopping a run removes the in-progress badge instead of marking the message as failed

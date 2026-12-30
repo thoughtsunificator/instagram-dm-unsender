@@ -46,3 +46,4 @@ __idmuDebug.probeUnsendMenu()
 
 - If no messages are found, make sure a conversation is open and visible. Instagram DOM changes can break selectors; the debug report shows what IDMU saw.
 - Rate limits: if Instagram temporarily blocks unsending, IDMU backs off and may stop after repeated failures. Wait and retry later.
+- Very old messages: Instagram's web client can refuse to unsend some messages (often messages sent before 2022), even when done by hand in the same browser. When the message stays visible, IDMU treats the unsend as failed and backs off; this is an Instagram web limitation, not a selector issue.

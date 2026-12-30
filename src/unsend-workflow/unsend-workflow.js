@@ -123,14 +123,16 @@ UnsendWorkflow.prototype.unsendAll = async function() {
 			badgeMessage(message.root, nextIndex, "done")
 			this.lastUnsendAt = Date.now()
 			consecutiveFailures = 0
-			messagesWrapper.lastScrollTop = null
+			// Keep the scan position: restarting from the newest message after every unsend
+			// makes long threads scroll through the whole history again each time.
 			this.metrics.count("unsent")
 		} catch(error) {
-			badgeMessage(message.root, nextIndex, "failed")
 			if(this.isAborted()) {
+				clearBadge(message.root)
 				message.clearIgnored()
 				return
 			}
+			badgeMessage(message.root, nextIndex, "failed")
 			consecutiveFailures++
 			this.metrics.count("failures")
 			message.clearIgnored()
@@ -195,11 +197,25 @@ function badgeMessage(root, index, state) {
 		if(pos === "static") root.style.position = "relative"
 		root.append(badge)
 	}
-	const labels = { active: `#${index} unsending`, done: `#${index} unsent`, failed: `#${index} failed` }
+	const labelKeys = { active: "badge.unsending", done: "badge.unsent", failed: "badge.failed" }
 	const colors = { active: "#0095f6", done: "#2e7d32", failed: "#ed4956" }
-	badge.textContent = labels[state] || `#${index}`
+	badge.textContent = labelKeys[state] ? t(labelKeys[state], { count: index }) : `#${index}`
 	badge.style.background = colors[state] || "#0095f6"
 	badge.style.color = "white"
+}
+
+/**
+ * Removes the badge of a single message (for example when the run is stopped mid-way)
+ *
+ * @param {Element} root
+ */
+function clearBadge(root) {
+	const id = root.dataset.idmuBadgeId
+	if(!id) {
+		return
+	}
+	root.ownerDocument.getElementById("idmu-badge-" + id)?.remove()
+	delete root.dataset.idmuBadgeId
 }
 
 function clearBadges(doc) {

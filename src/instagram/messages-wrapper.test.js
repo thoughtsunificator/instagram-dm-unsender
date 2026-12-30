@@ -68,6 +68,16 @@ test("MessagesWrapper.findNextMessage returns a Message for a message already in
 	t.is(message.root, root.children[2])
 })
 
+test("MessagesWrapper.findNextMessage resumes scanning from the last scroll position", async t => {
+	const root = createWrapper(t, { itemsPerPage: 0 })
+	const positions = []
+	root.addEventListener("scroll", () => positions.push(root.scrollTop))
+	const wrapper = new MessagesWrapper(root)
+	wrapper.lastScrollTop = 60
+	await wrapper.findNextMessage(new AbortController())
+	t.is(positions[0], 60)
+})
+
 test("MessagesWrapper.loadMore reports the last page when nothing loads", async t => {
 	const root = createWrapper(t)
 	t.true(await new MessagesWrapper(root).loadMore(new AbortController()))

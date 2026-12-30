@@ -65,7 +65,8 @@ MessagesWrapper.prototype.findNextMessage = async function(abortController) {
 		let start
 		let floor
 		if(reversed) {
-			start = pass === 0 && this.lastScrollTop !== null ? Math.max(this.lastScrollTop, minScroll) : 0
+			// Clamp to the current range: the container may have shrunk since the last scan
+			start = pass === 0 && this.lastScrollTop !== null ? Math.min(0, Math.max(this.lastScrollTop, minScroll)) : 0
 			floor = minScroll
 		} else {
 			start = pass === 0 && this.lastScrollTop !== null ? Math.min(this.lastScrollTop, maxScroll) : maxScroll

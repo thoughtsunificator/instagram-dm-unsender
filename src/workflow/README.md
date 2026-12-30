@@ -6,6 +6,7 @@ A workflow is a unit of work that acts on the page. Every workflow:
 - emits `status` (human readable text for the OSD) and `metrics` (`count`/`setState` changes).
 - retries with `withBackoff(task, { retries, baseMs, maxMs })`, exponential backoff, aborts immediately.
 - waits with `wait(ms)`, which is cut short when aborted.
+- runs DOM objects through `WorkflowElement` helpers (`waitForElement`, `clickElementAndWaitFor`) that reject on timeout or abort.
 
 Steps are composed with `pipe(abortController, [step1, step2, ...], initial)`: each step receives the previous result and the abort controller.
 
@@ -14,7 +15,7 @@ Steps are composed with `pipe(abortController, [step1, step2, ...], initial)`: e
 1. `MessageUnsend` runs the four UI steps (actions button, actions menu, confirm dialog, confirm). On failure it dismisses leftover overlays and marks the message as ignored for this scan.
 2. `MessageValidateUnsend` waits for Instagram to remove the message. If it is still there the unsend was refused (likely a rate limit): `LateFailureWorkflowError`.
 3. `LoadMessages` scrolls up page after page until the start of the conversation.
-4. `UnsendWorkflow` loads the history, then unsends the messages from the newest to the oldest, with a randomized pause between two unsends. It stops after `maxConsecutiveFailures` failures in a row and rescans when nothing was found at all (the page may not be hydrated yet). Options are documented in `DEFAULT_OPTIONS`.
+4. `UnsendWorkflow` loads the history, then unsends the messages from the newest to the oldest, with a randomized pause between two unsends. It remembers the scan position between unsends, so a long thread is not scrolled through again from the newest message after each one. It stops after `maxConsecutiveFailures` failures in a row and rescans when nothing was found at all (the page may not be hydrated yet). Options are documented in `DEFAULT_OPTIONS`.
 
 ## Errors
 
