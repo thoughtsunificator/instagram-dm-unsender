@@ -55,6 +55,18 @@ test("OSD tour button asks the feature to open the tour", t => {
 	t.is(tours, 1)
 })
 
+test("OSD shows GitHub and donation links in the menu", t => {
+	createOSD(t)
+	const github = t.context.document.getElementById("idmu-github-link")
+	const donate = t.context.document.getElementById("idmu-donate-link")
+	t.is(github.getAttribute("href"), "https://github.com/thoughtsunificator/instagram-dm-unsender")
+	t.is(donate.getAttribute("href"), "https://github.com/sponsors/thoughtsunificator")
+	t.is(github.target, "_blank")
+	t.is(donate.target, "_blank")
+	t.is(github.textContent, "GitHub")
+	t.is(donate.textContent, "Donate")
+})
+
 test("OSD shows the run counts and toggles the What's new panel", t => {
 	const osd = createOSD(t)
 	t.is(osd.progressElement.textContent, "0 unsent · 0 failed")

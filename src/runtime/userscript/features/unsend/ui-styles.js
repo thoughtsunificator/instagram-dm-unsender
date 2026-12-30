@@ -134,6 +134,10 @@ const CSS = `
 .idmu-toolbar .idmu-btn { flex: 1 1 0; min-width: 0; padding: 7px 6px; font-size: 11.5px; gap: 4px; }
 .idmu-toolbar .idmu-btn .idmu-icon { width: 14px; height: 14px; }
 .idmu-toolbar .idmu-btn span { white-space: nowrap; }
+.idmu-links { display: flex; align-items: center; justify-content: center; gap: 16px; padding-top: 8px; border-top: 1px solid var(--idmu-panel-border); }
+.idmu-link { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; color: var(--idmu-muted-text); text-decoration: none; }
+.idmu-link:hover { color: var(--idmu-panel-text); text-decoration: underline; text-underline-offset: 2px; }
+.idmu-link .idmu-icon { width: 14px; height: 14px; }
 
 /* Floating panels (What's new, Debug) */
 .idmu-floating-panel {

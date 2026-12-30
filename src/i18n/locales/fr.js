@@ -8,6 +8,8 @@ export const fr = {
 	"ui.progress": "{unsent} retiré(s) · {failures} échec(s)",
 	"ui.brandTitle": "IDMU",
 	"ui.brandSubtitle": "Suppression de DM Instagram",
+	"ui.github": "GitHub",
+	"ui.donate": "Faire un don",
 	"ui.whatsNew": "Nouveautés",
 	"ui.close": "Fermer",
 	"ui.noChanges": "Aucune modification enregistrée pour l’instant.",

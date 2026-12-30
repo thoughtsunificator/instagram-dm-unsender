@@ -12,7 +12,10 @@ import { applyPanelStyle, applyThemeVars, getTheme } from "./theme.js"
 import { ensureStyles } from "./ui-styles.js"
 import { createIcon } from "./icons.js"
 
-export { OSD }
+export { OSD, GITHUB_URL, SPONSORS_URL }
+
+const GITHUB_URL = "https://github.com/thoughtsunificator/instagram-dm-unsender"
+const SPONSORS_URL = "https://github.com/sponsors/thoughtsunificator"
 
 /**
  * @param {Document} document
@@ -94,7 +97,14 @@ function OSD(document, { onToggle, onTour = null, debugLog = null, getDebugRepor
 	toolbar.className = "idmu-toolbar"
 	toolbar.append(this.tourButton, this.whatsNewButton, this.debugButton)
 
-	this.menuElement.append(header, actionRow, infoElement, toolbar)
+	const links = document.createElement("div")
+	links.className = "idmu-links"
+	links.append(
+		createLinkElement(document, "idmu-github-link", "github", t("ui.github"), GITHUB_URL),
+		createLinkElement(document, "idmu-donate-link", "heart", t("ui.donate"), SPONSORS_URL),
+	)
+
+	this.menuElement.append(header, actionRow, infoElement, toolbar, links)
 	this.root.append(this.menuElement, this.changelog.root, this.debugPanel.root)
 	this.setProgress({ unsent: 0, failures: 0 })
 
@@ -226,6 +236,20 @@ function createToolbarButton(document, id, iconName, label, onClick) {
 	applyButtonStyle(button, BUTTON_STYLE.SECONDARY)
 	button.addEventListener("click", onClick)
 	return button
+}
+
+function createLinkElement(document, id, iconName, label, href) {
+	const link = document.createElement("a")
+	link.id = id
+	link.className = "idmu-link"
+	link.href = href
+	link.target = "_blank"
+	link.rel = "noopener noreferrer"
+	const icon = createIcon(document, iconName)
+	const text = document.createElement("span")
+	text.textContent = label
+	link.append(icon, text)
+	return link
 }
 
 function createDebugPanel(document, { onCopy, onSnapshot, onClear }) {

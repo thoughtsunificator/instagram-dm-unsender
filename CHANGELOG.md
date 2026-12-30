@@ -16,6 +16,7 @@
 Shown in the "What's new" panel of the userscript.
 
 ## Unreleased — 2026-11-25
+- Add GitHub and GitHub Sponsors links to the IDMU menu, userscript metadata and README
 - Scope the unsend menu and confirmation dialog lookup to overlays opened for the current message, and ignore stale menus or dialogs
 - Detect a conversation switch even when Instagram reuses the messages container under a new URL
 - Wait up to 1.5 s at the top of a conversation for older messages to start loading instead of ending the scan after 500 ms

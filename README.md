@@ -58,6 +58,12 @@ Read the [developer manual].
 
 Contributions [are always welcome](./.github/CONTRIBUTING.md).
 
+## 🔗 Links
+
+- [GitHub profile](https://github.com/thoughtsunificator)
+- [Project repository](https://github.com/thoughtsunificator/instagram-dm-unsender)
+- [Donate via GitHub Sponsors](https://github.com/sponsors/thoughtsunificator)
+
 ## 👾 Bug report 
 
 ❗The issue will not be considered unless you provide ALL the required information as per the template. 

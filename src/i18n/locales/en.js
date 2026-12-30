@@ -11,6 +11,8 @@ export const en = {
 	"ui.progress": "{unsent} unsent · {failures} failed",
 	"ui.brandTitle": "IDMU",
 	"ui.brandSubtitle": "Instagram DM unsender",
+	"ui.github": "GitHub",
+	"ui.donate": "Donate",
 	"ui.whatsNew": "What's new",
 	"ui.close": "Close",
 	"ui.noChanges": "No changes recorded yet.",
