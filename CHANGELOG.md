@@ -23,3 +23,4 @@ Shown in the "What's new" panel of the userscript.
 - Removal-order badges are translated like the rest of the interface
 - Stopping a run removes the in-progress badge instead of marking the message as failed
 - Child workflow status and metrics now show in the UI: loading pages, page counts, retries and workflow state (`loading`, `unsending`, `backoff`, then `done`/`aborted`/`error`). Debug state includes the retry count and workflow state
+- Add a live two-account e2e runner (`npm run test:e2e:live`) with two persistent browser profiles, optional automatic login, sender/receiver checks and failure artifacts for both sides

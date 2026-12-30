@@ -7,3 +7,6 @@ coverage/
 
 # E2E failure artifacts (screenshots/DOM/logs)
 /test/e2e/artifacts/
+
+# Persistent live-test browser profiles (contain login sessions)
+/test/e2e/.profiles/
