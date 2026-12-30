@@ -1,6 +1,6 @@
-/** @module theme Light/dark theme helpers for the IDMU overlay UI */
+/** @module theme Light/dark theme tokens for the IDMU overlay UI */
 
-export { getTheme, themeColors, applyPanelStyle, applyButtonTheme }
+export { getTheme, themeColors, applyPanelStyle, applyButtonTheme, applyThemeVars }
 
 function getTheme(document) {
 	const root = document.documentElement
@@ -42,53 +42,83 @@ function luminance(r, g, b) {
 function themeColors(theme) {
 	if(theme === "dark") {
 		return {
-			panelBg: "rgba(38, 38, 38, 0.96)",
-			panelText: "#f5f5f5",
-			panelBorder: "rgba(255,255,255,0.12)",
-			mutedText: "rgba(245,245,245,0.72)",
-			buttonBg: "#0095f6",
-			buttonText: "#ffffff",
-			buttonSecondaryBg: "rgba(255,255,255,0.12)",
-			buttonSecondaryText: "#f5f5f5",
+			scheme: "dark",
+			panelBg: "rgba(26, 27, 31, 0.96)",
+			panelText: "#f4f6f9",
+			panelBorder: "rgba(255, 255, 255, 0.13)",
+			mutedText: "rgba(244, 246, 249, 0.68)",
+			accent: "#2f9bf5",
+			accentStrong: "#1877f2",
+			accentSoft: "rgba(47, 155, 245, 0.24)",
+			success: "#4ade80",
+			warning: "#fbbf24",
+			danger: "#fb7185",
 			dangerBg: "#ed4956",
-			shadow: "0 8px 24px rgba(0,0,0,0.45)",
-			logBg: "rgba(0,0,0,0.2)",
+			buttonBg: "#1877f2",
+			buttonText: "#ffffff",
+			buttonSecondaryBg: "rgba(255, 255, 255, 0.08)",
+			buttonSecondaryText: "#f4f6f9",
+			chipBg: "rgba(255, 255, 255, 0.06)",
+			overlayBg: "rgba(0, 0, 0, 0.28)",
+			focusRing: "rgba(47, 155, 245, 0.75)",
+			tourBackdrop: "rgba(0, 0, 0, 0.66)",
+			shadow: "0 18px 42px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3)",
+			logBg: "rgba(0, 0, 0, 0.24)",
 		}
 	}
 	return {
-		panelBg: "rgba(255, 255, 255, 0.97)",
-		panelText: "#262626",
-		panelBorder: "rgba(0,0,0,0.12)",
-		mutedText: "rgba(38,38,38,0.72)",
+		scheme: "light",
+		panelBg: "rgba(255, 255, 255, 0.96)",
+		panelText: "#1f2328",
+		panelBorder: "rgba(0, 0, 0, 0.1)",
+		mutedText: "rgba(31, 35, 40, 0.66)",
+		accent: "#0095f6",
+		accentStrong: "#1877f2",
+		accentSoft: "rgba(0, 149, 246, 0.14)",
+		success: "#15803d",
+		warning: "#b45309",
+		danger: "#dc2626",
+		dangerBg: "#ed4956",
 		buttonBg: "#0095f6",
 		buttonText: "#ffffff",
-		buttonSecondaryBg: "rgba(0,0,0,0.06)",
-		buttonSecondaryText: "#262626",
-		dangerBg: "#ed4956",
-		shadow: "0 8px 24px rgba(0,0,0,0.18)",
-		logBg: "rgba(0,0,0,0.04)",
+		buttonSecondaryBg: "rgba(0, 0, 0, 0.055)",
+		buttonSecondaryText: "#1f2328",
+		chipBg: "rgba(0, 0, 0, 0.04)",
+		overlayBg: "rgba(0, 0, 0, 0.18)",
+		focusRing: "rgba(0, 149, 246, 0.55)",
+		tourBackdrop: "rgba(0, 0, 0, 0.56)",
+		shadow: "0 16px 40px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.08)",
+		logBg: "rgba(0, 0, 0, 0.045)",
+	}
+}
+
+function cssVarName(key) {
+	return `--idmu-${key.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)}`
+}
+
+/**
+ * Sets the theme tokens as CSS variables on one element, under a class/id that matches the IDMU stylesheet
+ *
+ * @param {HTMLElement} element
+ * @param {"dark"|"light"} theme
+ */
+function applyThemeVars(element, theme) {
+	const colors = themeColors(theme)
+	element.dataset.idmuTheme = theme
+	element.classList.add("idmu-ui")
+	for(const [key, value] of Object.entries(colors)) {
+		element.style.setProperty(cssVarName(key), value)
 	}
 }
 
 function applyPanelStyle(element, theme) {
-	const c = themeColors(theme)
-	element.style.background = c.panelBg
-	element.style.color = c.panelText
-	element.style.border = `1px solid ${c.panelBorder}`
-	element.style.boxShadow = c.shadow
-	element.style.backdropFilter = "blur(8px)"
+	element.classList.add("idmu-panel")
+	applyThemeVars(element, theme)
 }
 
 function applyButtonTheme(button, theme, variant = "primary") {
-	const c = themeColors(theme)
-	button.style.border = variant === "secondary" ? `1px solid ${c.panelBorder}` : "0"
-	button.style.borderRadius = "10px"
-	button.style.padding = "8px 12px"
-	button.style.fontWeight = "600"
-	button.style.fontSize = "14px"
-	button.style.lineHeight = "1.2"
-	button.style.cursor = "pointer"
-	button.style.transition = "filter 120ms ease, transform 120ms ease"
-	button.style.background = variant === "primary" ? c.buttonBg : variant === "danger" ? c.dangerBg : c.buttonSecondaryBg
-	button.style.color = variant === "secondary" ? c.buttonSecondaryText : c.buttonText
+	applyThemeVars(button, theme)
+	button.classList.add("idmu-btn")
+	button.classList.remove("idmu-btn--primary", "idmu-btn--secondary", "idmu-btn--danger")
+	button.classList.add(`idmu-btn--${variant}`)
 }

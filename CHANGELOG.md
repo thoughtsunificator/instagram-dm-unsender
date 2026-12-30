@@ -16,6 +16,10 @@
 Shown in the "What's new" panel of the userscript.
 
 ## Unreleased — 2026-11-25
+- Add an interactive first-run tour with spotlight steps, Next/Back, clickable step dots, Skip, keyboard arrows/Escape and a Tour button to replay it
+- Add `npm run preview:ui` to render menu and tour screenshots on a synthetic DM page (supports `--theme dark|light`)
+- Refresh the in-page UI: one injected stylesheet with shared light/dark theme tokens, a new menu header, icon toolbar buttons, state dot, progress styling, accessible labels and focus rings, and live panel positioning below the menu
+- Keep IDMU dialogs/panels out of Instagram's stale-dialog cleanup and confirmation selectors (`[role=dialog]` ignores IDMU UI) so the menu cannot interfere with unsending
 - The interface follows the page language and falls back to English; the "Unsend" menu label is recognised in more languages
 - The status line shows live progress: unsent and failed counts during a run
 - "What's new" button lists the changes of each version

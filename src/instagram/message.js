@@ -108,7 +108,7 @@ function findUnsendMenuItem(document, nodes = []) {
 		if(!root || root.nodeType !== 1) {
 			return
 		}
-		if(root.matches?.("[role=menuitem], [role=menu] [role=button], [role=menu] span, [role=menu] div, [role=dialog] button")) {
+		if(root.matches?.("[role=menuitem], [role=menu] [role=button], [role=menu] span, [role=menu] div, [role=dialog]:not(.idmu-ui) button")) {
 			candidates.push(root)
 		}
 		for(const el of root.querySelectorAll?.("[role=menuitem], [role=menu] span, [role=menu] div, [role=menu] button, [role=menu] [role=button]") || []) {
@@ -151,7 +151,7 @@ function findUnsendMenuItem(document, nodes = []) {
  * @returns {Element|null}
  */
 function findConfirmUnsendButton(document) {
-	const dialog = document.querySelector("[role=dialog]")
+	const dialog = document.querySelector("[role=dialog]:not(.idmu-ui)")
 	if(!dialog) {
 		return null
 	}
@@ -259,7 +259,7 @@ Message.prototype.openConfirmUnsendModal = function(unsendButton, abortControlle
 	const doc = this.root.ownerDocument
 	dbg(this.root, "debug", "Clicking Unsend menu item, waiting for confirmation dialog")
 	return this.clickElementAndWaitFor(unsendButton, doc.body, () => {
-		const btn = findConfirmUnsendButton(doc) || doc.querySelector("[role=dialog] button")
+		const btn = findConfirmUnsendButton(doc) || doc.querySelector("[role=dialog]:not(.idmu-ui) button")
 		if(btn) {
 			dbg(this.root, "debug", "Confirm dialog button found", { text: (btn.textContent || "").trim().slice(0, 40) })
 		}
@@ -276,10 +276,10 @@ Message.prototype.openConfirmUnsendModal = function(unsendButton, abortControlle
  */
 Message.prototype.confirmUnsend = function(dialogButton, abortController) {
 	const doc = this.root.ownerDocument
-	const dialog = dialogButton.closest?.("[role=dialog]") || doc.querySelector("[role=dialog]")
+	const dialog = dialogButton.closest?.("[role=dialog]:not(.idmu-ui)") || doc.querySelector("[role=dialog]:not(.idmu-ui)")
 	const confirmButton = dialog ? (findConfirmUnsendButton(doc) || dialogButton) : dialogButton
 	dbg(this.root, "debug", "Clicking confirm unsend button", { text: (confirmButton.textContent || "").trim().slice(0, 40) })
-	return this.clickElementAndWaitFor(confirmButton, doc.body, () => doc.querySelector("[role=dialog]") === null, abortController, 5000)
+	return this.clickElementAndWaitFor(confirmButton, doc.body, () => doc.querySelector("[role=dialog]:not(.idmu-ui)") === null, abortController, 5000)
 }
 
 /**

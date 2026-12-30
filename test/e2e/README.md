@@ -41,6 +41,17 @@ Options / env:
 
 On failure, the runner saves `meta.json`, `debug-log.txt`, `state.json`, `dom.html`, and `screenshot.png` to the artifacts dir.
 
+## UI preview screenshots
+
+Render the userscript UI on a synthetic DM page without a network or an account:
+
+```sh
+npm run build
+npm run preview:ui -- --out-dir test/e2e/artifacts/preview --theme dark
+```
+
+It saves `idmu-tour.png` and `idmu-menu.png`. Use `--theme light` for the light theme.
+
 ## 2. Live two-account pair
 
 This runner opens two persistent Chromium profiles, logs both in, opens the same DM thread in both, injects the built userscript into the sender only, runs the unsend workflow, and checks on the receiver that the tagged messages are gone.
@@ -101,3 +112,4 @@ Optional automatic login: set `IDMU_SENDER_USER` / `IDMU_SENDER_PASS` and `IDMU_
 - `run-snapshot.mjs` - launches Chromium, injects userscript, runs snapshot checks.
 - `scenario-unsend.js` - injected script that mocks the unsend UI for the snapshot scenario.
 - `live-pair.mjs` - live two-profile sender/receiver test.
+- `preview-ui.mjs` - synthetic DM page screenshots of the menu and interactive tour.

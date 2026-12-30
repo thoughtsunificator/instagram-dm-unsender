@@ -317,7 +317,7 @@ function installDebugGlobal(window, { log, getThread }) {
 		},
 		probeUnsendMenu: () => {
 			const item = findUnsendMenuItem(window.document)
-			const menus = [...window.document.querySelectorAll("[role=menu], [role=menuitem], [role=dialog]")]
+			const menus = [...window.document.querySelectorAll("[role=menu], [role=menuitem], [role=dialog]:not(.idmu-ui)")]
 				.map(el => ({ role: el.getAttribute("role"), text: (el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 120) }))
 			return { found: describeElement(item), menus }
 		},

@@ -1,82 +1,76 @@
 /** @module changelog-panel The "What's new" panel: the changes of each version, from CHANGELOG.md */
 
 import { t } from "../../../../i18n/i18n.js"
-import { applyPanelStyle, getTheme, themeColors } from "./theme.js"
+import { applyPanelStyle, getTheme } from "./theme.js"
+import { BUTTON_STYLE, applyButtonStyle } from "./style.js"
+import { ensureStyles } from "./ui-styles.js"
 
 export { createChangelogPanel }
 
 /**
  * @param {Document} document
  * @param {{ version: string, date: string, items: string[] }[]} entries
- * @returns {{ root: HTMLDivElement, isVisible: () => boolean, toggle: () => void }}
+ * @returns {{ root: HTMLDivElement, isVisible: () => boolean, toggle: () => void, hide: () => void }}
  */
 function createChangelogPanel(document, entries) {
+	ensureStyles(document)
 	const theme = getTheme(document)
-	const c = themeColors(theme)
 	const root = document.createElement("div")
 	root.id = "idmu-changelog"
-	root.style.position = "fixed"
-	root.style.top = "76px"
-	root.style.right = "16px"
-	root.style.zIndex = "999"
-	root.style.width = "360px"
-	root.style.maxHeight = "60vh"
-	root.style.overflowY = "auto"
-	root.style.padding = "16px"
-	root.style.borderRadius = "14px"
-	root.style.fontSize = "14px"
+	root.className = "idmu-panel idmu-floating-panel"
+	root.setAttribute("role", "region")
+	root.setAttribute("aria-label", t("ui.whatsNew"))
 	root.style.display = "none"
 	applyPanelStyle(root, theme)
 
 	const header = document.createElement("div")
-	header.style.display = "flex"
-	header.style.justifyContent = "space-between"
-	header.style.alignItems = "center"
-	header.style.marginBottom = "8px"
+	header.className = "idmu-panel-header"
 	const title = document.createElement("strong")
+	title.className = "idmu-panel-title"
 	title.textContent = t("ui.whatsNew")
 	const close = document.createElement("button")
 	close.textContent = t("ui.close")
-	close.style.cursor = "pointer"
-	close.style.border = `1px solid ${c.panelBorder}`
-	close.style.borderRadius = "8px"
-	close.style.padding = "4px 8px"
-	close.style.background = c.buttonSecondaryBg
-	close.style.color = c.buttonSecondaryText
+	applyButtonStyle(close, BUTTON_STYLE.SECONDARY)
 	close.addEventListener("click", () => hide())
 	header.append(title, close)
 	root.append(header)
 
 	if(entries.length === 0) {
 		const empty = document.createElement("div")
+		empty.className = "idmu-empty"
 		empty.textContent = t("ui.noChanges")
-		empty.style.color = c.mutedText
 		root.append(empty)
 	}
 	for(const entry of entries) {
 		const section = document.createElement("section")
-		section.style.marginBottom = "12px"
+		section.className = "idmu-changelog-section"
 		const heading = document.createElement("div")
-		heading.style.fontWeight = "bold"
+		heading.className = "idmu-changelog-heading"
 		heading.textContent = entry.date ? `${entry.version} — ${entry.date}` : entry.version
 		const list = document.createElement("ul")
-		list.style.margin = "4px 0 0"
-		list.style.paddingLeft = "18px"
+		list.className = "idmu-changelog-list"
 		for(const item of entry.items) {
 			const li = document.createElement("li")
 			li.textContent = item
-			li.style.marginBottom = "2px"
 			list.append(li)
 		}
 		section.append(heading, list)
 		root.append(section)
 	}
 
-	function show() { root.style.display = "" }
-	function hide() { root.style.display = "none" }
+	function show() {
+		root.style.display = ""
+		root.setAttribute("aria-hidden", "false")
+	}
+	function hide() {
+		root.style.display = "none"
+		root.setAttribute("aria-hidden", "true")
+	}
+	hide()
 	return {
 		root,
 		isVisible: () => root.style.display !== "none",
 		toggle: () => (root.style.display === "none" ? show() : hide()),
+		hide,
 	}
 }

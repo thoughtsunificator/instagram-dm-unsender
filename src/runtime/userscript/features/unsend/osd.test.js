@@ -48,6 +48,13 @@ test("OSD setState records the workflow state on the menu root", t => {
 	t.is(t.context.document.getElementById("idmu-root").dataset.idmuState, "")
 })
 
+test("OSD tour button asks the feature to open the tour", t => {
+	let tours = 0
+	const osd = createOSD(t, { onToggle: () => {}, onTour: () => tours++ })
+	osd.tourButton.click()
+	t.is(tours, 1)
+})
+
 test("OSD shows the run counts and toggles the What's new panel", t => {
 	const osd = createOSD(t)
 	t.is(osd.progressElement.textContent, "0 unsent · 0 failed")

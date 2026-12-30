@@ -5,7 +5,7 @@ import { UnsendWorkflow } from "../../../../unsend-workflow/unsend-workflow.js"
 import { OSD } from "./osd.js"
 import { t } from "../../../../i18n/i18n.js"
 import { DebugLog, installDebugGlobal, snapshotThread } from "../../debug.js"
-import { createOnboardingModal, shouldShowOnboarding } from "./onboarding-modal.js"
+import { createTour, shouldShowTour } from "./tour.js"
 
 export { UnsendFeature }
 
@@ -23,6 +23,7 @@ function UnsendFeature(window) {
 	this.navigation = new PageNavigation(window)
 	this.thread = null
 	this.osd = null
+	this.tour = null
 	this.workflow = null
 	this.lastWorkflowState = null
 	this.debugLog = new DebugLog()
@@ -64,21 +65,40 @@ UnsendFeature.prototype.onEnterThread = function(thread) {
 	this.debugLog.info("Entered thread", { url: this.window.location.href })
 	this.osd = new OSD(this.window.document, {
 		onToggle: () => this.toggle(),
+		onTour: () => this.showTour(),
 		debugLog: this.debugLog,
 		getDebugReport: () => this.buildDebugReport(),
 		onSnapshot: () => snapshotThread(this.thread),
 	})
 	this.osd.render()
 	this.installTestApi()
-	if(shouldShowOnboarding(this.window)) {
-		const modal = createOnboardingModal(this.window.document)
-		this.window.document.body.append(modal.root)
+	if(shouldShowTour(this.window)) {
+		this.showTour()
 	}
+}
+
+/**
+ * Opens the interactive tour (first run or from the Tour button)
+ *
+ * @returns {object} the tour controller
+ */
+UnsendFeature.prototype.showTour = function() {
+	if(this.tour?.isOpen?.()) return this.tour
+	const tour = createTour(this.window.document, {
+		onClose: () => {
+			if(this.tour === tour) this.tour = null
+		},
+	})
+	this.tour = tour
+	tour.open()
+	return tour
 }
 
 UnsendFeature.prototype.onLeaveThread = function() {
 	this.debugLog.info("Leaving thread")
 	this.stop()
+	this.tour?.close(false)
+	this.tour = null
 	if(this.osd) {
 		this.osd.remove()
 	}
@@ -170,6 +190,8 @@ UnsendFeature.prototype.installTestApi = function() {
 		}),
 		getDebugReport: () => self.buildDebugReport(),
 		snapshot: () => snapshotThread(self.thread),
+		openTour: () => self.showTour(),
+		isTourOpen: () => Boolean(self.tour?.isOpen?.()),
 	}
 }
 

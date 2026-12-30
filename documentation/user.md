@@ -31,6 +31,16 @@ Install a Userscript manager for your browser :
 ![UI Preview](../preview.gif)
 3. Click the button and the workflow will start unsending your messages.
 
+### Interactive tour
+
+On first run, a short tour highlights the menu controls and explains how each step works. Use **Next** and **Back** to move through the steps, click a dot to jump, or press **Skip tour** (or **Esc**) to close it.
+
+The **Tour** button in the menu opens the tour again at any time. **What's new** shows recent changes, and **Debug** opens the log and the button to copy a debug report.
+
+![Interactive tour](images/idmu-tour.png)
+
+![IDMU menu](images/idmu-menu.png)
+
 ## Troubleshooting
 
 - If unsending stops with failures, open the **Debug** panel in the IDMU menu and click **Copy debug report**. Include that report in bug reports.

@@ -9,13 +9,13 @@ export { dismissStaleOverlays, dismissOverlays }
  * @param {Document} document
  */
 function dismissStaleOverlays(document) {
-	const staleDialog = document.querySelector("[role=dialog]")
+	const staleDialog = document.querySelector("[role=dialog]:not(.idmu-ui)")
 	if(staleDialog) {
 		console.debug("[idmu] Dismissing stale dialog via Escape")
 		pressEscape(document)
 		// If Escape did not close it, click a cancel/close-looking button rather than the first button.
-		if(document.querySelector("[role=dialog]")) {
-			const dialog = document.querySelector("[role=dialog]")
+		if(document.querySelector("[role=dialog]:not(.idmu-ui)")) {
+			const dialog = document.querySelector("[role=dialog]:not(.idmu-ui)")
 			const buttons = [...(dialog?.querySelectorAll("button, [role=button]") || [])]
 			const cancel = buttons.find(btn => isCancelText(btn.textContent))
 			if(cancel) {
@@ -43,12 +43,12 @@ async function dismissOverlays(document, wait) {
 	for(let press = 0; press < 2; press++) {
 		pressEscape(document)
 		await wait(200)
-		if(document.querySelector("[role=dialog]") === null) {
+		if(document.querySelector("[role=dialog]:not(.idmu-ui)") === null) {
 			return
 		}
 	}
 	// Last resort: if still open, try a cancel-looking button, never a confirm-looking first button.
-	const dialog = document.querySelector("[role=dialog]")
+	const dialog = document.querySelector("[role=dialog]:not(.idmu-ui)")
 	const buttons = [...(dialog?.querySelectorAll("button, [role=button]") || [])]
 	const cancel = buttons.find(btn => isCancelText(btn.textContent))
 	if(cancel) {

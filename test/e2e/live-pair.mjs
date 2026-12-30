@@ -152,8 +152,8 @@ async function main() {
 		await waitForTag(receiverCdp, tag, tagWaitMs, "receiver")
 		await waitForTag(senderCdp, tag, tagWaitMs, "sender")
 
-		// Hide the first-run onboarding modal before injecting the userscript
-		await senderCdp.evaluate("try { localStorage.setItem('idmu_onboarding_seen_v1', '1') } catch {}")
+		// Hide the first-run tour before injecting the userscript
+		await senderCdp.evaluate("try { localStorage.setItem('idmu_tour_seen_v1', '1') } catch {}")
 		await senderCdp.evaluate(userscript)
 		await waitFor(async () => await senderCdp.evaluate("Boolean(window.__idmuDebug)"), 15000)
 		await waitFor(async () => await senderCdp.evaluate("Boolean(document.getElementById('idmu-menu'))"), 30000)

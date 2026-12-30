@@ -8,7 +8,9 @@ import { createChangelogPanel } from "./changelog-panel.js"
 import { BUTTON_STYLE, applyButtonStyle } from "./style.js"
 import { CHANGELOG } from "../../changelog.js"
 import { t } from "../../../../i18n/i18n.js"
-import { applyPanelStyle, getTheme, themeColors } from "./theme.js"
+import { applyPanelStyle, applyThemeVars, getTheme } from "./theme.js"
+import { ensureStyles } from "./ui-styles.js"
+import { createIcon } from "./icons.js"
 
 export { OSD }
 
@@ -16,57 +18,87 @@ export { OSD }
  * @param {Document} document
  * @param {object}   handlers
  * @param {function} handlers.onToggle - Called when the user clicks the main button
+ * @param {function} [handlers.onTour] - Called when the user clicks the Tour button
  * @param {import("../../debug.js").DebugLog} [handlers.debugLog]
  * @param {function(): string} [handlers.getDebugReport]
  * @param {function(): object} [handlers.onSnapshot]
  */
-function OSD(document, { onToggle, debugLog = null, getDebugReport = null, onSnapshot = null }) {
+function OSD(document, { onToggle, onTour = null, debugLog = null, getDebugReport = null, onSnapshot = null }) {
+	ensureStyles(document)
 	this.document = document
 	this.debugLog = debugLog
 	this.getDebugReport = getDebugReport
 	this.onSnapshot = onSnapshot
 	this.root = document.createElement("div")
 	this.root.id = "idmu-root"
+	applyThemeVars(this.root, getTheme(document))
 	this.menuElement = createMenuElement(document)
 	this.overlayElement = createOverlayElement(document)
 	this.statusElement = createStatusElement(document)
+	this.statusTextElement = this.statusElement.querySelector(".idmu-status-text")
 	this.progressElement = document.createElement("div")
 	this.progressElement.id = "idmu-progress"
-	this.progressElement.style.fontSize = "12px"
-	this.progressElement.style.opacity = "0.8"
-	this.progressElement.style.whiteSpace = "nowrap"
+	this.progressElement.className = "idmu-progress"
 
 	this.button = new UnsendButton(document)
 	this.button.on("toggle", onToggle)
 
 	this.changelog = createChangelogPanel(document, CHANGELOG)
-	this.whatsNewButton = document.createElement("button")
-	this.whatsNewButton.id = "idmu-whats-new"
-	this.whatsNewButton.textContent = t("ui.whatsNew")
-	applyButtonStyle(this.whatsNewButton, BUTTON_STYLE.SECONDARY)
-	this.whatsNewButton.addEventListener("click", () => this.changelog.toggle())
-
-	this.debugButton = document.createElement("button")
-	this.debugButton.id = "idmu-debug-toggle"
-	this.debugButton.textContent = t("ui.debug")
-	applyButtonStyle(this.debugButton, BUTTON_STYLE.SECONDARY)
-	this.debugButton.addEventListener("click", () => this.toggleDebugPanel())
+	this.whatsNewButton = createToolbarButton(document, "idmu-whats-new", "news", t("ui.whatsNew"), () => {
+		this.positionPanels()
+		this.changelog.toggle()
+	})
+	this.tourButton = createToolbarButton(document, "idmu-tour-button", "tour", t("ui.tour"), () => {
+		if(onTour) onTour()
+	})
+	this.debugButton = createToolbarButton(document, "idmu-debug-toggle", "bug", t("ui.debug"), () => {
+		this.positionPanels()
+		this.toggleDebugPanel()
+	})
 
 	this.debugPanel = createDebugPanel(document, {
 		onCopy: () => this.copyDebugReport(),
 		onSnapshot: () => this.runSnapshot(),
 		onClear: () => this.debugLog?.clear(),
 	})
-	this.debugPanel.root.style.display = "none"
+	this.toggleDebugPanel()
+
+	const header = document.createElement("div")
+	header.className = "idmu-header"
+	const logo = document.createElement("span")
+	logo.className = "idmu-logo"
+	logo.setAttribute("aria-hidden", "true")
+	logo.append(createIcon(document, "sparkles"))
+	const brand = document.createElement("div")
+	brand.className = "idmu-brand"
+	const brandTitle = document.createElement("div")
+	brandTitle.className = "idmu-brand-title"
+	brandTitle.textContent = t("ui.brandTitle")
+	const brandSubtitle = document.createElement("div")
+	brandSubtitle.className = "idmu-brand-subtitle"
+	brandSubtitle.textContent = t("ui.brandSubtitle")
+	brand.append(brandTitle, brandSubtitle)
+	header.append(logo, brand)
+
+	const actionRow = document.createElement("div")
+	actionRow.className = "idmu-action-row"
+	actionRow.append(this.button.root)
 
 	const infoElement = document.createElement("div")
 	infoElement.id = "idmu-info"
-	infoElement.style.minWidth = "220px"
+	infoElement.className = "idmu-info"
 	infoElement.append(this.statusElement, this.progressElement)
-	this.menuElement.append(this.button.root, infoElement, this.whatsNewButton, this.debugButton)
+
+	const toolbar = document.createElement("div")
+	toolbar.id = "idmu-toolbar"
+	toolbar.className = "idmu-toolbar"
+	toolbar.append(this.tourButton, this.whatsNewButton, this.debugButton)
+
+	this.menuElement.append(header, actionRow, infoElement, toolbar)
 	this.root.append(this.menuElement, this.changelog.root, this.debugPanel.root)
 	this.setProgress({ unsent: 0, failures: 0 })
 
+	this.onWindowResize = () => this.positionPanels()
 	this.debugUnsubscribe = null
 	if(this.debugLog) {
 		this.debugUnsubscribe = this.debugLog.subscribe(entry => this.appendDebugEntry(entry))
@@ -76,16 +108,35 @@ function OSD(document, { onToggle, debugLog = null, getDebugReport = null, onSna
 
 OSD.prototype.render = function() {
 	this.document.body.append(this.root, this.overlayElement)
+	this.document.defaultView?.addEventListener?.("resize", this.onWindowResize)
+	this.positionPanels()
 }
 
 OSD.prototype.remove = function() {
 	this.debugUnsubscribe?.()
+	this.document.defaultView?.removeEventListener?.("resize", this.onWindowResize)
 	this.root.remove()
 	this.overlayElement.remove()
 }
 
+OSD.prototype.positionPanels = function() {
+	const rect = this.menuElement.getBoundingClientRect?.()
+	if(!rect || rect.height === 0) return
+	const viewWidth = this.document.defaultView?.innerWidth || rect.right
+	const top = `${Math.round(rect.bottom + 12)}px`
+	const right = `${Math.round(Math.max(16, viewWidth - rect.right))}px`
+	for(const panel of [this.changelog.root, this.debugPanel.root]) {
+		panel.style.top = top
+		panel.style.right = right
+	}
+}
+
 OSD.prototype.setStatus = function(text) {
-	this.statusElement.textContent = text
+	if(this.statusTextElement) {
+		this.statusTextElement.textContent = text
+	} else {
+		this.statusElement.textContent = text
+	}
 }
 
 /**
@@ -103,11 +154,9 @@ OSD.prototype.setProgress = function({ unsent, failures }) {
 
 OSD.prototype.setRunning = function(running) {
 	this.overlayElement.style.display = running ? "" : "none"
+	this.overlayElement.setAttribute("aria-hidden", running ? "false" : "true")
 	if(running) this.overlayElement.focus()
 	this.button.setRunning(running)
-	const c = themeColors(getTheme(this.document))
-	this.statusElement.style.color = c.panelText
-	this.progressElement.style.color = c.mutedText
 }
 
 OSD.prototype.focusOverlay = function() {
@@ -115,7 +164,9 @@ OSD.prototype.focusOverlay = function() {
 }
 
 OSD.prototype.toggleDebugPanel = function() {
-	this.debugPanel.root.style.display = this.debugPanel.root.style.display === "none" ? "" : "none"
+	const visible = this.debugPanel.root.style.display === "none"
+	this.debugPanel.root.style.display = visible ? "" : "none"
+	this.debugPanel.root.setAttribute("aria-hidden", visible ? "false" : "true")
 }
 
 OSD.prototype.appendDebugEntry = function(entry) {
@@ -125,17 +176,13 @@ OSD.prototype.appendDebugEntry = function(entry) {
 	if(entry.message === "Debug log cleared" && this.debugLog?.entries.length === 1) {
 		this.debugPanel.logElement.textContent = ""
 	}
-	const c = themeColors(getTheme(this.document))
 	const line = this.document.createElement("div")
-	line.style.padding = "2px 0"
-	line.style.borderBottom = `1px solid ${c.panelBorder}`
-	line.style.whiteSpace = "pre-wrap"
-	line.style.wordBreak = "break-word"
+	line.className = "idmu-debug-line"
+	if(entry.level === "error") line.classList.add("idmu-debug-line--error")
+	if(entry.level === "warn") line.classList.add("idmu-debug-line--warn")
 	const time = (entry.at || "").slice(11, 19)
 	const data = entry.data === undefined ? "" : ` ${JSON.stringify(entry.data)}`
 	line.textContent = `[${time}] ${entry.level.toUpperCase()} ${entry.message}${data}`
-	if(entry.level === "error") line.style.color = "#d93025"
-	if(entry.level === "warn") line.style.color = "#b26a00"
 	this.debugPanel.logElement.append(line)
 	while(this.debugPanel.logElement.childElementCount > 150) {
 		this.debugPanel.logElement.firstChild.remove()
@@ -166,63 +213,56 @@ OSD.prototype.runSnapshot = function() {
 	if(!this.onSnapshot) return
 	const snapshot = this.onSnapshot()
 	this.debugLog?.info("DOM snapshot", snapshot)
-	this.toggleDebugPanel()
 	if(this.debugPanel.root.style.display === "none") this.toggleDebugPanel()
+}
+
+function createToolbarButton(document, id, iconName, label, onClick) {
+	const button = document.createElement("button")
+	button.id = id
+	const icon = createIcon(document, iconName)
+	const text = document.createElement("span")
+	text.textContent = label
+	button.append(icon, text)
+	applyButtonStyle(button, BUTTON_STYLE.SECONDARY)
+	button.addEventListener("click", onClick)
+	return button
 }
 
 function createDebugPanel(document, { onCopy, onSnapshot, onClear }) {
 	const theme = getTheme(document)
-	const c = themeColors(theme)
 	const root = document.createElement("div")
 	root.id = "idmu-debug-panel"
-	root.style.position = "fixed"
-	root.style.top = "108px"
-	root.style.right = "16px"
-	root.style.zIndex = "999"
-	root.style.width = "min(560px, calc(100vw - 32px))"
-	root.style.maxHeight = "50vh"
-	root.style.display = "flex"
-	root.style.flexDirection = "column"
-	root.style.padding = "12px"
-	root.style.borderRadius = "14px"
-	root.style.fontSize = "12px"
+	root.className = "idmu-panel idmu-floating-panel"
+	root.setAttribute("role", "region")
+	root.setAttribute("aria-label", t("ui.debug"))
 	applyPanelStyle(root, theme)
 
 	const header = document.createElement("div")
-	header.style.display = "flex"
-	header.style.gap = "8px"
-	header.style.alignItems = "center"
-	header.style.marginBottom = "8px"
-	header.style.flexWrap = "wrap"
+	header.className = "idmu-panel-header"
 	const title = document.createElement("strong")
+	title.className = "idmu-panel-title"
 	title.textContent = t("ui.debug")
-	title.style.marginRight = "auto"
-	const snapBtn = document.createElement("button")
-	snapBtn.textContent = t("ui.debugSnapshot")
-	applyButtonStyle(snapBtn, BUTTON_STYLE.SECONDARY)
-	snapBtn.addEventListener("click", onSnapshot)
-	const copyBtn = document.createElement("button")
-	copyBtn.textContent = t("ui.copyDebug")
-	applyButtonStyle(copyBtn, BUTTON_STYLE.SECONDARY)
-	copyBtn.addEventListener("click", onCopy)
-	const clearBtn = document.createElement("button")
-	clearBtn.textContent = t("ui.debugClear")
-	applyButtonStyle(clearBtn, BUTTON_STYLE.SECONDARY)
-	clearBtn.addEventListener("click", onClear)
+	const snapBtn = createDebugButton(document, "scan", t("ui.debugSnapshot"), onSnapshot)
+	const copyBtn = createDebugButton(document, "copy", t("ui.copyDebug"), onCopy)
+	const clearBtn = createDebugButton(document, "trash", t("ui.debugClear"), onClear)
 	header.append(title, snapBtn, copyBtn, clearBtn)
 
 	const logElement = document.createElement("div")
 	logElement.id = "idmu-debug-log"
-	logElement.style.overflow = "auto"
-	logElement.style.maxHeight = "40vh"
-	logElement.style.fontFamily = "monospace"
-	logElement.style.fontSize = "11px"
-	logElement.style.lineHeight = "1.35"
-	logElement.style.padding = "4px 0"
-	logElement.style.background = c.logBg
-	logElement.style.borderRadius = "8px"
+	logElement.className = "idmu-debug-log"
 	logElement.textContent = t("ui.debugEmpty")
 
 	root.append(header, logElement)
 	return { root, logElement }
+}
+
+function createDebugButton(document, iconName, label, onClick) {
+	const button = document.createElement("button")
+	const icon = createIcon(document, iconName)
+	const text = document.createElement("span")
+	text.textContent = label
+	button.append(icon, text)
+	applyButtonStyle(button, BUTTON_STYLE.SECONDARY)
+	button.addEventListener("click", onClick)
+	return button
 }

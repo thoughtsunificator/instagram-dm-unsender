@@ -88,7 +88,7 @@ async function main() {
 		ok("status present", await cdp.evaluate("Boolean(document.getElementById('idmu-status'))"))
 		ok("debug button present", await cdp.evaluate("Boolean(document.getElementById('idmu-debug-toggle'))"))
 		ok("__idmuDebug installed", await cdp.evaluate("Boolean(window.__idmuDebug)"))
-		ok("onboarding modal shown on first run", await cdp.evaluate("Boolean(document.getElementById('idmu-onboarding'))"))
+		ok("interactive tour shown on first run", await cdp.evaluate("Boolean(document.getElementById('idmu-tour'))"))
 
 		if(scenario === "unsend") {
 			await runUnsendScenario(cdp, ok)
@@ -116,7 +116,7 @@ async function main() {
 }
 
 async function runUnsendScenario(cdp, ok) {
-	await cdp.evaluate("document.getElementById('idmu-onboarding')?.querySelector('button')?.click()")
+	await cdp.evaluate("document.getElementById('idmu-tour-skip')?.click()")
 	await sleep(200)
 	const injected = await cdp.evaluate("window.__idmuE2E?.state?.unsent === 0")
 	ok("unsend scenario injected", injected)

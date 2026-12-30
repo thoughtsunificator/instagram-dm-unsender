@@ -14,7 +14,8 @@
     "prepare": "husky install",
     		"test:e2e:capture": "node test/e2e/capture-snapshot.mjs",
 		"test:e2e:snapshot": "node test/e2e/run-snapshot.mjs",
-		"test:e2e:live": "node test/e2e/live-pair.mjs"
+		"test:e2e:live": "node test/e2e/live-pair.mjs",
+		"preview:ui": "node test/e2e/preview-ui.mjs"
   },
   "author": "Romain Lebesle <oss@thoughtsunificator.me> (https://thoughtsunificator.me)",
   "license": "MIT",
