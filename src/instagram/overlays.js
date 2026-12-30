@@ -1,6 +1,28 @@
 import { isCancelText } from "./messages.js"
 
-export { dismissStaleOverlays, dismissOverlays }
+export { dismissStaleOverlays, dismissOverlays, isVisible, hasVisibleOverlay }
+
+/**
+ * Whether an element is rendered (not hidden, zero-size or display:none).
+ *
+ * @param {Element} element
+ * @returns {boolean}
+ */
+function isVisible(element) {
+	if(typeof element.checkVisibility === "function") {
+		return element.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: true, opacityProperty: true })
+	}
+	const rect = element.getBoundingClientRect?.()
+	return !rect || (rect.width > 0 && rect.height > 0)
+}
+
+/**
+ * @param {Document} document
+ * @returns {boolean} true when a dialog, menu or listbox is still open
+ */
+function hasVisibleOverlay(document) {
+	return [...document.querySelectorAll("[role=dialog]:not(.idmu-ui), [role=menu], [role=listbox]")].some(isVisible)
+}
 
 /**
  * Closes whatever dialog or dropdown is left open by a previous (possibly failed) action.
@@ -29,6 +51,9 @@ function dismissStaleOverlays(document) {
 	if(document.querySelector("[role=menu], [role=listbox]")) {
 		console.debug("[idmu] Dismissing stale menu via Escape")
 		pressEscape(document)
+		if(document.querySelector("[role=menu], [role=listbox]")) {
+			console.debug("[idmu] Stale menu remains after Escape; refusing to reuse it")
+		}
 	}
 }
 

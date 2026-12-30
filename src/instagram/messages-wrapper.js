@@ -8,6 +8,9 @@ export { MessagesWrapper, getMessagesInnerContainer, isSentByCurrentUser, getFir
 const IGNORED_ATTRIBUTE = "data-idmu-ignore"
 const UNSENT_ATTRIBUTE = "data-idmu-unsent"
 const MAX_SCAN_PASSES = 3
+/** How long to wait at the top for older messages to start loading */
+const TOP_LOAD_WAIT_MS = 1500
+const TOP_LOAD_POLL_MS = 100
 
 /**
  * The scrollable container holding the messages of a thread.
@@ -116,9 +119,18 @@ MessagesWrapper.prototype.loadMore = async function(abortController) {
 	}
 
 	if(isAtTop()) {
-		// Give Instagram a moment to start loading older messages
-		await sleep(500, signal)
-		if(findVisibleLoader(root)) {
+		// Give Instagram time to start loading older messages: poll for a loader or new content
+		// instead of trusting a single short wait.
+		let loader = null
+		const startedAt = Date.now()
+		do {
+			await sleep(TOP_LOAD_POLL_MS, signal)
+			loader = findVisibleLoader(root)
+			if(loader || root.scrollHeight > beforeHeight) {
+				break
+			}
+		} while(Date.now() - startedAt < TOP_LOAD_WAIT_MS)
+		if(loader) {
 			console.debug("loadMore: loader visible after scroll, waiting for its removal")
 			await waitUntil(root, () => findVisibleLoader(root) === null, 5000, abortController)
 			const grew = root.scrollHeight > beforeHeight

@@ -130,6 +130,46 @@ test("findConfirmUnsendButton ignores the actions menu dialog and picks the conf
 	t.is(findConfirmUnsendButton(document, menuItem), confirm)
 })
 
+test("findUnsendMenuItem ignores a stale visible menu when a fresh menu was opened", t => {
+	const { document } = t.context
+	const staleMenu = document.createElement("div")
+	staleMenu.setAttribute("role", "menu")
+	const staleItem = document.createElement("span")
+	staleItem.textContent = "Unsend"
+	staleMenu.append(staleItem)
+	document.body.append(staleMenu)
+	const before = { overlays: new Map([[staleMenu, true]]), items: new Map([[staleItem, true]]) }
+	const freshMenu = document.createElement("div")
+	freshMenu.setAttribute("role", "menu")
+	const freshItem = document.createElement("span")
+	freshItem.textContent = "Unsend"
+	freshMenu.append(freshItem)
+	document.body.append(freshMenu)
+	t.is(findUnsendMenuItem(document, [], before), freshItem)
+})
+
+test("findConfirmUnsendButton ignores a stale dialog and picks the fresh confirmation", t => {
+	const { document } = t.context
+	const visible = element => { element.getBoundingClientRect = () => ({ width: 10, height: 10 }) }
+	const staleDialog = document.createElement("div")
+	staleDialog.setAttribute("role", "dialog")
+	const staleButton = document.createElement("button")
+	staleButton.textContent = "Some action"
+	visible(staleDialog)
+	visible(staleButton)
+	staleDialog.append(staleButton)
+	document.body.append(staleDialog)
+	const before = { overlays: new Map([[staleDialog, true]]), items: new Map() }
+	const confirmDialog = document.createElement("div")
+	confirmDialog.setAttribute("role", "dialog")
+	const confirm = document.createElement("button")
+	confirm.textContent = "Retirer"
+	visible(confirm)
+	confirmDialog.append(confirm)
+	document.body.append(confirmDialog)
+	t.is(findConfirmUnsendButton(document, null, before), confirm)
+})
+
 test("findUnsendMenuItem does not match an unrelated menu entry", t => {
 	const { document } = t.context
 	const menu = document.createElement("div")

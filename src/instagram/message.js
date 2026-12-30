@@ -1,7 +1,7 @@
 import { WorkflowElement } from "../workflow/workflow-element.js"
 import { sleep } from "../workflow/timing.js"
 import { hoverIn, hoverOut } from "./mutations.js"
-import { dismissStaleOverlays } from "./overlays.js"
+import { dismissStaleOverlays, isVisible, hasVisibleOverlay } from "./overlays.js"
 import { UNSEND_TEXT_VARIANTS, LABEL_PATTERNS, isCancelText } from "./messages.js"
 
 export { Message, findActionButton, findUnsendMenuItem, findConfirmUnsendButton, collectHoverTargets, isUnsendText }
@@ -105,7 +105,48 @@ function resolveButton(element, scope) {
  * @param {Node[]}   [nodes] - Nodes to search first (added by a mutation)
  * @returns {Element|undefined}
  */
-function findUnsendMenuItem(document, nodes = []) {
+const MENU_CANDIDATE_SELECTOR = "[role=menuitem], [role=menu] span, [role=menu] div, [role=menu] button, [role=menu] [role=button], [role=dialog]:not(.idmu-ui) button, [role=dialog]:not(.idmu-ui) [role=button]"
+const OVERLAY_SELECTOR = "[role=menu], [role=listbox], [role=dialog]:not(.idmu-ui)"
+
+/**
+ * Records which overlays and menu candidates are already visible, so that a lookup after a click
+ * cannot pick an item from a stale menu or dialog left open by another message.
+ *
+ * @param {Document} document
+ * @returns {{ overlays: Map<Element, boolean>, items: Map<Element, boolean> }}
+ */
+function snapshotVisibleOverlays(document) {
+	const overlays = new Map()
+	for(const overlay of document.querySelectorAll(OVERLAY_SELECTOR)) {
+		overlays.set(overlay, isVisible(overlay))
+	}
+	const items = new Map()
+	for(const item of document.querySelectorAll(MENU_CANDIDATE_SELECTOR)) {
+		items.set(item, isVisible(item))
+	}
+	return { overlays, items }
+}
+
+/**
+ * @param {Element} element
+ * @param {{ overlays: Map<Element, boolean>, items: Map<Element, boolean> }|null} before
+ * @returns {boolean} true when the element did not come from an overlay that was already visible
+ */
+function isFreshItem(element, before) {
+	if(!before) {
+		return true
+	}
+	if(before.items.get(element) === true && isVisible(element)) {
+		return false
+	}
+	const overlay = element.closest?.(OVERLAY_SELECTOR)
+	if(overlay && before.overlays.get(overlay) === true) {
+		return false
+	}
+	return true
+}
+
+function findUnsendMenuItem(document, nodes = [], before = null) {
 	const seen = new Set()
 	const candidates = []
 	const pushAll = (root) => {
@@ -128,6 +169,9 @@ function findUnsendMenuItem(document, nodes = []) {
 			continue
 		}
 		seen.add(element)
+		if(!isFreshItem(element, before)) {
+			continue
+		}
 		if(!isUnsendText(element.textContent)) {
 			continue
 		}
@@ -175,9 +219,10 @@ function pickConfirmButton(dialog) {
  * @param {Element}  [exclude] - element whose dialog must not be picked (the actions menu itself is a role=dialog)
  * @returns {Element|null}
  */
-function findConfirmUnsendButton(document, exclude = null) {
+function findConfirmUnsendButton(document, exclude = null, before = null) {
 	const dialogs = [...document.querySelectorAll("[role=dialog]:not(.idmu-ui)")]
 		.filter(dialog => !exclude || !dialog.contains(exclude))
+		.filter(dialog => !before || before.overlays.get(dialog) !== true)
 	for(const dialog of dialogs.reverse()) {
 		const button = pickConfirmButton(dialog)
 		if(button) {
@@ -225,6 +270,9 @@ Message.prototype.showActionsMenuButton = async function(_, abortController) {
 	const doc = this.root.ownerDocument
 	const hoverTargets = collectHoverTargets(this.root)
 	dismissStaleOverlays(doc)
+	if(hasVisibleOverlay(doc)) {
+		dbg(this.root, "warn", "A stale overlay is still visible before opening the actions menu")
+	}
 	this.root.scrollIntoView?.({ block: "center", inline: "nearest" })
 	for(let attempt = 0; attempt < 3; attempt++) {
 		hoverTargets.forEach(target => hoverIn(target))
@@ -254,10 +302,11 @@ Message.prototype.showActionsMenuButton = async function(_, abortController) {
  */
 Message.prototype.openActionsMenu = function(actionButton, abortController) {
 	const doc = this.root.ownerDocument
+	const before = snapshotVisibleOverlays(doc)
 	dbg(this.root, "debug", "Clicking action button, waiting for Unsend menu item")
 	return this.clickElementAndWaitFor(actionButton, doc.body, (mutations) => {
 		const nodes = mutations ? mutations.flatMap(mutation => [...mutation.addedNodes]) : []
-		const item = findUnsendMenuItem(doc, nodes)
+		const item = findUnsendMenuItem(doc, nodes, before)
 		if(item) {
 			dbg(this.root, "debug", "Unsend menu item found", { text: (item.textContent || "").trim().slice(0, 40) })
 		}
@@ -274,11 +323,12 @@ Message.prototype.openActionsMenu = function(actionButton, abortController) {
  */
 Message.prototype.openConfirmUnsendModal = function(unsendButton, abortController) {
 	const doc = this.root.ownerDocument
+	const before = snapshotVisibleOverlays(doc)
 	dbg(this.root, "debug", "Clicking Unsend menu item, waiting for confirmation dialog")
 	return this.clickElementAndWaitFor(unsendButton, doc.body, () => {
 		const confirmationDialog = [...doc.querySelectorAll("[role=dialog]:not(.idmu-ui)")]
-			.find(dialog => !dialog.contains(unsendButton))
-		const btn = findConfirmUnsendButton(doc, unsendButton) || confirmationDialog?.querySelector("button, [role=button]")
+			.find(dialog => !dialog.contains(unsendButton) && before.overlays.get(dialog) !== true)
+		const btn = findConfirmUnsendButton(doc, unsendButton, before) || confirmationDialog?.querySelector("button, [role=button]")
 		if(btn) {
 			dbg(this.root, "debug", "Confirm dialog button found", { text: (btn.textContent || "").trim().slice(0, 40) })
 		}

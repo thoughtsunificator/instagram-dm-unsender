@@ -16,6 +16,19 @@ test("PageNavigation emits enter and leave when the thread changes", t => {
 	t.deepEqual(events, [["enter", 1], ["leave", 1]])
 })
 
+test("PageNavigation emits leave and enter when the path changes but the container is reused", t => {
+	const root = {}
+	const thread = { id: 1, root }
+	const navigation = new PageNavigation(t.context.window, () => thread)
+	const events = []
+	navigation.on("enter", entered => events.push(["enter", entered.id]))
+	navigation.on("leave", left => events.push(["leave", left.id]))
+	navigation.start()
+	t.context.window.history.pushState({}, "", "/direct/t/222/")
+	navigation.check()
+	t.deepEqual(events, [["enter", 1], ["leave", 1], ["enter", 1]])
+})
+
 test("PageNavigation emits leave on stop while a thread is open", t => {
 	const thread = { id: 2, root: {} }
 	const navigation = new PageNavigation(t.context.window, () => thread)

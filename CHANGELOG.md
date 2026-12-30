@@ -16,6 +16,9 @@
 Shown in the "What's new" panel of the userscript.
 
 ## Unreleased — 2026-11-25
+- Scope the unsend menu and confirmation dialog lookup to overlays opened for the current message, and ignore stale menus or dialogs
+- Detect a conversation switch even when Instagram reuses the messages container under a new URL
+- Wait up to 1.5 s at the top of a conversation for older messages to start loading instead of ending the scan after 500 ms
 - Add an interactive first-run tour with spotlight steps, Next/Back, clickable step dots, Skip, keyboard arrows/Escape and a Tour button to replay it
 - Add `npm run preview:ui` to render menu and tour screenshots on a synthetic DM page (supports `--theme dark|light`)
 - Refresh the in-page UI: one injected stylesheet with shared light/dark theme tokens, a new menu header, icon toolbar buttons, state dot, progress styling, accessible labels and focus rings, and live panel positioning below the menu
