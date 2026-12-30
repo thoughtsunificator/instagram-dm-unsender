@@ -17,7 +17,8 @@
     		"test:e2e:capture": "node test/e2e/capture-snapshot.mjs",
 		"test:e2e:snapshot": "node test/e2e/run-snapshot.mjs",
 		"test:e2e:live": "node test/e2e/live-pair.mjs",
-		"preview:ui": "node test/e2e/preview-ui.mjs"
+		"preview:ui": "node test/e2e/preview-ui.mjs",
+		"preview:gif": "npm run build && node test/e2e/preview-ui.mjs --out-dir test/e2e/artifacts/preview --theme light --gif preview.gif"
   },
   "author": "Romain Lebesle <oss@thoughtsunificator.me> (https://thoughtsunificator.me)",
   "license": "MIT",

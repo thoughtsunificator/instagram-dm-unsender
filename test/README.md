@@ -4,7 +4,9 @@ For the stack used for testing read [the developer manual].
 
 Testing is done both manually and automatically through unit testing.
 
-idmu has a [virtual](./fake-ui.js) UI that can be tested against without the need to run the entire stack (web extension + live instagram version) this makes for a better DX that allows for faster iteration. 
+idmu has a [virtual](./fake-ui.js) UI that can be tested against without the need to run the entire stack (web extension + live instagram version) this makes for a better DX that allows for faster iteration.
+
+For real-browser checks, see [test/e2e/README.md](./e2e/README.md): snapshot replay, the live two-account pair, and the synthetic UI preview screenshots/GIF (`npm run preview:ui`, `npm run preview:gif`).
 
 ## How to write tests
 

@@ -41,7 +41,7 @@ Options / env:
 
 On failure, the runner saves `meta.json`, `debug-log.txt`, `state.json`, `dom.html`, and `screenshot.png` to the artifacts dir.
 
-## UI preview screenshots
+## UI preview screenshots and GIF
 
 Render the userscript UI on a synthetic DM page without a network or an account:
 
@@ -51,6 +51,16 @@ npm run preview:ui -- --out-dir test/e2e/artifacts/preview --theme dark
 ```
 
 It saves `idmu-tour.png` and `idmu-menu.png`. Use `--theme light` for the light theme.
+
+Add `--gif <path>` to record a short animated preview: the tour, the menu and a scripted unsend using the real IDMU workflow against fake Instagram menu/dialog controls. It also saves `idmu-unsent.png` and encodes the GIF with `ffmpeg` (palettegen/paletteuse).
+
+Regenerate the repository preview with one command:
+
+```sh
+npm run preview:gif
+```
+
+This rebuilds the userscript and writes `preview.gif` at the repository root (light theme, 1000 px wide). It needs Chromium and ffmpeg on `PATH`; override them with `CHROME_BIN` and `FFMPEG_BIN`. The synthetic page and scripted unsend need no Instagram account.
 
 ## 2. Live two-account pair
 
@@ -112,4 +122,4 @@ Optional automatic login: set `IDMU_SENDER_USER` / `IDMU_SENDER_PASS` and `IDMU_
 - `run-snapshot.mjs` - launches Chromium, injects userscript, runs snapshot checks.
 - `scenario-unsend.js` - injected script that mocks the unsend UI for the snapshot scenario.
 - `live-pair.mjs` - live two-profile sender/receiver test.
-- `preview-ui.mjs` - synthetic DM page screenshots of the menu and interactive tour.
+- `preview-ui.mjs` - synthetic DM page screenshots (menu and tour) and optional animated preview GIF with a scripted unsend.

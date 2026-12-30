@@ -1,6 +1,6 @@
 # Developer manual
 
-This manual is aimed at developers and attempts to describe the technical parts of the software.
+This manual is aimed at developers and attempts to describe the technical parts of the software. For the full end-to-end design, see [design.md](./design.md).
 
 ## Workflow
 
@@ -35,7 +35,7 @@ Lint files:
 Run test with ava:
 - ``npm test``
 
-See the [testing documentation] for more information
+See the [testing documentation](../test/README.md) for more information
 
 Coverage:
 - ``npm run test:coverage``
@@ -63,7 +63,7 @@ All the choices made in terms of external requirements are made based on my vers
 
 ### Bundler
 
-- [rollup](https://github.com/rollup/rollup) (bundle `src/main.js` to `dist`)
+- [rollup](https://github.com/rollup/rollup) (bundle `src/runtime/userscript/main.js` to `dist`)
 > Because it's not bloated although its API and core features could be improved
 
 ### Static analysis
@@ -85,7 +85,7 @@ All the choices made in terms of external requirements are made based on my vers
 
 This guide lists, non-exhaustively, a few guidelines to follow when contributing to the code base.
 
-As the guidelines are enforced by tools such as [eslint](https://github.com/eslint/eslint) and [stylelint](https://github.com/stylelint/stylelint), for the most part you can easily verify that your work is compliant (in terms of style) using `npm run lint`.
+As the guidelines are enforced by tools such as [eslint](https://github.com/eslint/eslint), for the most part you can easily verify that your work is compliant (in terms of style) using `npm run lint:ecmascript`.
 
 ### Code style
 
@@ -115,7 +115,7 @@ In addition to the dot files which contain the tooling configurations the applic
 ├── dist - build artifacts
 ├── documentation - user and developer guides
 ├── public - static files
-├── [src](../src/README.md] - source files
+├── src - source files (see [src/README.md](../src/README.md))
 ├── test - test setups
 ```
 
@@ -134,7 +134,7 @@ The source is split in layers, from the lowest to the highest. A layer only impo
 └── runtime - userscript runtime: page navigation, features, OSD
 ```
 
-The workflow design is described in [src/workflow/README.md](../src/workflow/README.md).
+The workflow design is described in [src/workflow/README.md](../src/workflow/README.md); the complete end-to-end design is in [design.md](./design.md).
 
 ## Testing
 
@@ -142,5 +142,5 @@ See [test/README.md](../test/README.md).
 
 ## Roadmap
 
-A simplified version of the roadmap is available in the [TODO.md](../TODO.md) file. Otherwise, checkout the [enhancement issues](https://github.com/thoughtsunificator/bookmarks-web-ui/labels/enhancement).
+A simplified version of the roadmap is available in the [TODO.md](../TODO.md) file. Otherwise, checkout the [enhancement issues](https://github.com/thoughtsunificator/instagram-dm-unsender/labels/enhancement).
 

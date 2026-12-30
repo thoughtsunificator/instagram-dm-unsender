@@ -13,4 +13,4 @@ Layers, from the lowest to the highest. A layer only imports from the layers bel
 | unsend-workflow/ | Workflows built on the above: `LoadMessages`, `MessageUnsend`, `MessageValidateUnsend`, `UnsendWorkflow`     |
 | runtime/         | Context where idmu runs (the userscript): page navigation, features, OSD                                     |
 
-See [the workflow design](./workflow/README.md) for how a workflow is composed.
+See [the workflow design](./workflow/README.md) for how a workflow is composed, and [the end-to-end design](../documentation/design.md) for the full runtime, UI, workflow and testing design.

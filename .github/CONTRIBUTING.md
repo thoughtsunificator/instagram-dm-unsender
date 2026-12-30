@@ -49,7 +49,7 @@ We're using [GitHub Discussions](https://github.com/thoughtsunificator/instagram
 
 ## Contributing code
 
-> A developer guide is available over [here](../documentation/developer-manual.md).
+> A developer guide is available over [here](../documentation/developer.md). The complete end-to-end design is in [documentation/design.md](../documentation/design.md).
 
 Once you find an issue you'd like to work on leave a comment so others are aware. We'll then assign you to the issue.
 
