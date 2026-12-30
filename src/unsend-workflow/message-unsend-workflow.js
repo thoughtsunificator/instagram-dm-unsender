@@ -4,8 +4,9 @@ import { dismissOverlays } from "../instagram/overlays.js"
 
 export { MessageUnsend, MessageValidateUnsend, FailedWorkflowError, LateFailureWorkflowError }
 
-/** Time given to Instagram to remove the message from the DOM after confirmation */
-const VALIDATION_DELAY_MS = 1500
+/** Poll interval and maximum time given to Instagram to remove the message from the DOM after confirmation */
+const VALIDATION_POLL_MS = 250
+const VALIDATION_TIMEOUT_MS = 5000
 
 /**
  * @param {string} message
@@ -77,10 +78,14 @@ MessageUnsend.prototype.run = async function() {
  *
  * @param {Message}         message
  * @param {AbortController} [abortController]
+ * @param {object}          [options]
+ * @param {number}          [options.pollMs]
+ * @param {number}          [options.timeoutMs]
  */
-function MessageValidateUnsend(message, abortController) {
+function MessageValidateUnsend(message, abortController, options = {}) {
 	Workflow.call(this, abortController)
 	this.message = message
+	this.options = { pollMs: VALIDATION_POLL_MS, timeoutMs: VALIDATION_TIMEOUT_MS, ...options }
 }
 MessageValidateUnsend.prototype = Object.create(Workflow.prototype)
 MessageValidateUnsend.prototype.constructor = MessageValidateUnsend
@@ -90,9 +95,13 @@ MessageValidateUnsend.prototype.constructor = MessageValidateUnsend
  * @throws {LateFailureWorkflowError} when the message remains in the DOM
  */
 MessageValidateUnsend.prototype.run = async function() {
-	await this.wait(VALIDATION_DELAY_MS)
-	if(this.message.exists()) {
-		throw LateFailureWorkflowError("Message remains in the DOM after unsend, possible rate limit.")
-	}
-	this.message.markUnsent()
+	const deadline = Date.now() + this.options.timeoutMs
+	do {
+		await this.wait(this.options.pollMs)
+		if(!this.message.exists()) {
+			this.message.markUnsent()
+			return
+		}
+	} while(Date.now() < deadline)
+	throw LateFailureWorkflowError("Message remains in the DOM after unsend, possible rate limit.")
 }

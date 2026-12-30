@@ -37,7 +37,11 @@ function normalizeText(text) {
  */
 function isUnsendText(text) {
 	const normalized = normalizeText(text)
-	return UNSEND_TEXT_VARIANTS.some(variant => normalized === variant)
+	return UNSEND_TEXT_VARIANTS.some(variant => {
+		if(normalized === variant) return true
+		// Instagram's menu row renders the label twice in textContent (accessible copy + visible copy).
+		return normalized.length > variant.length && normalized.length % variant.length === 0 && normalized === variant.repeat(normalized.length / variant.length)
+	})
 }
 
 /**
@@ -108,10 +112,10 @@ function findUnsendMenuItem(document, nodes = []) {
 		if(!root || root.nodeType !== 1) {
 			return
 		}
-		if(root.matches?.("[role=menuitem], [role=menu] [role=button], [role=menu] span, [role=menu] div, [role=dialog]:not(.idmu-ui) button")) {
+		if(root.matches?.("[role=menuitem], [role=menu] [role=button], [role=menu] span, [role=menu] div, [role=dialog]:not(.idmu-ui) button, [role=dialog]:not(.idmu-ui) [role=button]")) {
 			candidates.push(root)
 		}
-		for(const el of root.querySelectorAll?.("[role=menuitem], [role=menu] span, [role=menu] div, [role=menu] button, [role=menu] [role=button]") || []) {
+		for(const el of root.querySelectorAll?.("[role=menuitem], [role=menu] span, [role=menu] div, [role=menu] button, [role=menu] [role=button], [role=dialog]:not(.idmu-ui) button, [role=dialog]:not(.idmu-ui) [role=button]") || []) {
 			candidates.push(el)
 		}
 	}
@@ -150,11 +154,7 @@ function findUnsendMenuItem(document, nodes = []) {
  * @param {Document} document
  * @returns {Element|null}
  */
-function findConfirmUnsendButton(document) {
-	const dialog = document.querySelector("[role=dialog]:not(.idmu-ui)")
-	if(!dialog) {
-		return null
-	}
+function pickConfirmButton(dialog) {
 	const buttons = [...dialog.querySelectorAll("button, [role=button]")].filter(btn => {
 		const rect = btn.getBoundingClientRect?.()
 		return !rect || (rect.width > 0 && rect.height > 0)
@@ -168,6 +168,23 @@ function findConfirmUnsendButton(document) {
 		return nonCancel[nonCancel.length - 1]
 	}
 	return buttons[0] || null
+}
+
+/**
+ * @param {Document} document
+ * @param {Element}  [exclude] - element whose dialog must not be picked (the actions menu itself is a role=dialog)
+ * @returns {Element|null}
+ */
+function findConfirmUnsendButton(document, exclude = null) {
+	const dialogs = [...document.querySelectorAll("[role=dialog]:not(.idmu-ui)")]
+		.filter(dialog => !exclude || !dialog.contains(exclude))
+	for(const dialog of dialogs.reverse()) {
+		const button = pickConfirmButton(dialog)
+		if(button) {
+			return button
+		}
+	}
+	return null
 }
 
 /**
@@ -259,7 +276,9 @@ Message.prototype.openConfirmUnsendModal = function(unsendButton, abortControlle
 	const doc = this.root.ownerDocument
 	dbg(this.root, "debug", "Clicking Unsend menu item, waiting for confirmation dialog")
 	return this.clickElementAndWaitFor(unsendButton, doc.body, () => {
-		const btn = findConfirmUnsendButton(doc) || doc.querySelector("[role=dialog]:not(.idmu-ui) button")
+		const confirmationDialog = [...doc.querySelectorAll("[role=dialog]:not(.idmu-ui)")]
+			.find(dialog => !dialog.contains(unsendButton))
+		const btn = findConfirmUnsendButton(doc, unsendButton) || confirmationDialog?.querySelector("button, [role=button]")
 		if(btn) {
 			dbg(this.root, "debug", "Confirm dialog button found", { text: (btn.textContent || "").trim().slice(0, 40) })
 		}
@@ -276,17 +295,22 @@ Message.prototype.openConfirmUnsendModal = function(unsendButton, abortControlle
  */
 Message.prototype.confirmUnsend = function(dialogButton, abortController) {
 	const doc = this.root.ownerDocument
-	const dialog = dialogButton.closest?.("[role=dialog]:not(.idmu-ui)") || doc.querySelector("[role=dialog]:not(.idmu-ui)")
-	const confirmButton = dialog ? (findConfirmUnsendButton(doc) || dialogButton) : dialogButton
+	const dialog = dialogButton.closest?.("[role=dialog]:not(.idmu-ui)")
+	const confirmButton = dialog ? (pickConfirmButton(dialog) || dialogButton) : dialogButton
 	dbg(this.root, "debug", "Clicking confirm unsend button", { text: (confirmButton.textContent || "").trim().slice(0, 40) })
-	return this.clickElementAndWaitFor(confirmButton, doc.body, () => doc.querySelector("[role=dialog]:not(.idmu-ui)") === null, abortController, 5000)
+	// Newly sent messages can take several seconds for Instagram to confirm the unsend.
+	return this.clickElementAndWaitFor(confirmButton, doc.body, () => !dialog || !dialog.isConnected || !this.exists(), abortController, 15000)
 }
 
 /**
  * @returns {boolean} true while the message is still rendered
  */
 Message.prototype.exists = function() {
-	return this.root.isConnected
+	if(!this.root.isConnected) {
+		return false
+	}
+	// Instagram can keep the row wrapper connected but empty after unsending, and our own badge may stay inside it.
+	return Boolean(this.root.querySelector("[role=none], [role=presentation]"))
 }
 
 Message.prototype.isUnsent = function() {

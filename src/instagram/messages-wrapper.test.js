@@ -31,6 +31,40 @@ test("getFirstVisibleMessage skips the newest message when it was already proces
 	t.is(getFirstVisibleMessage(root, new AbortController(), t.context.window), root.children[1])
 })
 
+test("getFirstVisibleMessage splits a grouped row into individual messages", t => {
+	const root = createWrapper(t, { itemsPerPage: 0 })
+	const { document } = t.context
+	const before = document.createElement("div")
+	const group = document.createElement("div")
+	group.setAttribute("data-idmu-unsent", "")
+	const after = document.createElement("div")
+	root.append(before, group, after)
+	const messages = [0, 1, 2].map(index => {
+		const element = createMessageElement({ document, text: `grouped ${index}` })
+		element.getBoundingClientRect = IN_VIEW
+		group.append(element)
+		return element
+	})
+	t.is(getFirstVisibleMessage(root, new AbortController(), t.context.window), messages[2])
+	messages[2].setAttribute("data-idmu-ignore", "")
+	t.is(getFirstVisibleMessage(root, new AbortController(), t.context.window), messages[1])
+})
+
+test("getFirstVisibleMessage ignores a stale flag on a reused grouping wrapper with one message", t => {
+	const root = createWrapper(t, { itemsPerPage: 0 })
+	const { document } = t.context
+	const before = document.createElement("div")
+	const group = document.createElement("div")
+	group.setAttribute("data-idmu-unsent", "")
+	const after = document.createElement("div")
+	root.append(before, group, after)
+	group.append(document.createElement("div"))
+	const message = createMessageElement({ document, text: "single" })
+	message.getBoundingClientRect = IN_VIEW
+	group.append(message)
+	t.is(getFirstVisibleMessage(root, new AbortController(), t.context.window), message)
+})
+
 test("getFirstVisibleMessage skips messages received from others", t => {
 	const root = createWrapper(t, { itemsPerPage: 0 })
 	const received = createMessageElement({ document: t.context.document, text: "hi", includesUnsend: false })
@@ -60,6 +94,22 @@ test("isSentByCurrentUser detects justify-content flex-end", t => {
 	t.true(isSentByCurrentUser(root.children[0], t.context.window))
 	const received = createMessageElement({ document: t.context.document, includesUnsend: false })
 	t.false(isSentByCurrentUser(received, t.context.window))
+})
+
+test("isSentByCurrentUser detects the logical flow-end alignment used by current Instagram", t => {
+	const element = createMessageElement({ document: t.context.document, includesUnsend: false, text: "mine" })
+	const row = element.firstElementChild
+	row.style.justifyContent = "flow-end"
+	t.is(t.context.window.getComputedStyle(row).justifyContent, "flow-end")
+	t.true(isSentByCurrentUser(element, t.context.window))
+})
+
+test("isSentByCurrentUser does not let a localized 'message de' label hide an own message", t => {
+	const element = createMessageElement({ document: t.context.document, includesUnsend: true, text: "mine" })
+	const label = t.context.document.createElement("div")
+	label.setAttribute("aria-label", "Réagir au message de moi")
+	element.append(label)
+	t.true(isSentByCurrentUser(element, t.context.window))
 })
 
 test("MessagesWrapper.findNextMessage returns a Message for a message already in view", async t => {

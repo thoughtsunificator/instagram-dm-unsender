@@ -25,7 +25,7 @@ test("MessageUnsend fails and ignores the message when a step fails", async t =>
 
 test("MessageValidateUnsend reports a late failure when the message is still rendered", async t => {
 	const message = createMessage(t)
-	const error = await t.throwsAsync(() => new MessageValidateUnsend(message).run())
+	const error = await t.throwsAsync(() => new MessageValidateUnsend(message, undefined, { pollMs: 5, timeoutMs: 25 }).run())
 	t.is(error.name, "LateFailureWorkflowError")
 	t.false(message.isUnsent())
 })

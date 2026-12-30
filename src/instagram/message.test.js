@@ -1,6 +1,6 @@
 import { test } from "../../test/setup.js"
 import { createMessageElement } from "../../test/fake-ui.js"
-import { Message, findActionButton, findUnsendMenuItem, collectHoverTargets } from "./message.js"
+import { Message, findActionButton, findUnsendMenuItem, findConfirmUnsendButton, collectHoverTargets } from "./message.js"
 
 function createMessage(t, options = {}) {
 	const element = createMessageElement({ document: t.context.document, text: "Test", ...options })
@@ -33,6 +33,16 @@ test("Message exists while rendered and is not unsent yet", t => {
 	message.markUnsent()
 	t.true(element.hasAttribute("data-idmu-unsent"))
 	t.true(message.isUnsent())
+})
+
+test("Message exists is false when Instagram keeps an empty row wrapper connected with our badge", t => {
+	const { element, message } = createMessage(t)
+	const badge = t.context.document.createElement("div")
+	badge.id = "idmu-badge-test"
+	badge.textContent = "#1 retrait en cours"
+	element.replaceChildren(badge)
+	t.true(element.isConnected)
+	t.false(message.exists())
 })
 
 test("Message ignore flag can be set and cleared", t => {
@@ -83,6 +93,41 @@ test("findUnsendMenuItem matches labels in any language, ignoring accents compos
 	spaced.textContent = "  Ongedaan   maken "
 	menu.append(spaced)
 	t.is(findUnsendMenuItem(document), spaced)
+})
+
+test("findUnsendMenuItem finds a dialog role=button entry whose text is duplicated", t => {
+	const { document } = t.context
+	const dialog = document.createElement("div")
+	dialog.setAttribute("role", "dialog")
+	const button = document.createElement("div")
+	button.setAttribute("role", "button")
+	button.innerHTML = "<span>Retirer</span><span>Retirer</span>"
+	dialog.append(button)
+	document.body.append(dialog)
+	t.is(findUnsendMenuItem(document), button)
+})
+
+test("findConfirmUnsendButton ignores the actions menu dialog and picks the confirmation button", t => {
+	const { document } = t.context
+	const visible = element => { element.getBoundingClientRect = () => ({ width: 10, height: 10 }) }
+	const menuDialog = document.createElement("div")
+	menuDialog.setAttribute("role", "dialog")
+	const menuItem = document.createElement("div")
+	menuItem.setAttribute("role", "button")
+	menuItem.textContent = "Retirer"
+	visible(menuItem)
+	menuDialog.append(menuItem)
+	const confirmDialog = document.createElement("div")
+	confirmDialog.setAttribute("role", "dialog")
+	const confirm = document.createElement("button")
+	confirm.textContent = "Retirer"
+	const cancel = document.createElement("button")
+	cancel.textContent = "Annuler"
+	visible(confirm)
+	visible(cancel)
+	confirmDialog.append(confirm, cancel)
+	document.body.append(menuDialog, confirmDialog)
+	t.is(findConfirmUnsendButton(document, menuItem), confirm)
 })
 
 test("findUnsendMenuItem does not match an unrelated menu entry", t => {

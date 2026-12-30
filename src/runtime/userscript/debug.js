@@ -110,7 +110,7 @@ function snapshotMessageRow(root) {
 	while(queue.length > 0) {
 		const { element, depth } = queue.shift()
 		const justify = win.getComputedStyle(element).justifyContent
-		if(justify === "flex-end") {
+		if(["flex-end", "end", "flow-end"].includes(justify)) {
 			styleHints.push({ depth, tag: element.tagName.toLowerCase(), justify })
 		}
 		if(depth < 4) {
@@ -212,8 +212,8 @@ function explainRow(root) {
 	while(q.length) {
 		const { node, depth } = q.shift()
 		const style = win.getComputedStyle(node)
-		if(["flex-end","end"].includes(style.justifyContent)) layoutHits.push({ depth, prop: "justifyContent", value: style.justifyContent })
-		if(["flex-end","end"].includes(style.alignSelf)) layoutHits.push({ depth, prop: "alignSelf", value: style.alignSelf })
+		if(["flex-end","end","flow-end"].includes(style.justifyContent)) layoutHits.push({ depth, prop: "justifyContent", value: style.justifyContent })
+		if(["flex-end","end","flow-end"].includes(style.alignSelf)) layoutHits.push({ depth, prop: "alignSelf", value: style.alignSelf })
 		if(style.marginLeft === "auto" && style.marginRight !== "auto") layoutHits.push({ depth, prop: "marginLeft", value: "auto" })
 		if(depth < 10) for(const child of node.children) q.push({ node: child, depth: depth + 1 })
 	}

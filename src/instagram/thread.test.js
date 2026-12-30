@@ -12,6 +12,14 @@ test("findMessagesWrapper returns the scrollable messages container", t => {
 	t.is(findMessagesWrapper(t.context.window).id, "messageWrapper")
 })
 
+test("findMessagesWrapper accepts a short conversation that fits the viewport", t => {
+	const element = createMessagesWrapperElement({ document: t.context.document, itemsPerPage: 1 })
+	const messageWrapper = element.querySelector("#messageWrapper")
+	Object.defineProperty(messageWrapper, "scrollHeight", { value: 500, writable: true, configurable: true })
+	t.context.mountElement.append(element)
+	t.is(findMessagesWrapper(t.context.window).id, "messageWrapper")
+})
+
 test("isThreadPath matches conversation urls", t => {
 	t.context.window.history.pushState({}, "", "/direct/t/123")
 	t.true(isThreadPath(t.context.window))

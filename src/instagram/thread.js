@@ -56,7 +56,8 @@ function findMessagesWrapper(window) {
 function findScrollableChild(parent, window) {
 	for(const child of parent.children) {
 		const style = window.getComputedStyle(child)
-		if((style.overflowY === "auto" || style.overflowY === "scroll") && child.scrollHeight > child.clientHeight) {
+		// Short conversations fit in the viewport: scrollHeight equals clientHeight, but this is still the scroller.
+		if((style.overflowY === "auto" || style.overflowY === "scroll") && child.clientHeight > 0 && child.scrollHeight >= child.clientHeight) {
 			return child
 		}
 		const found = findScrollableChild(child, window)

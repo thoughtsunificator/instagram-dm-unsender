@@ -205,7 +205,7 @@ function getMessagesInnerContainer(scrollable) {
 }
 
 const OWN_MESSAGE_LABEL_RE = /\b(you sent|your message|vous avez envoyé|votre message|tu as envoyé|hai inviato|tu mensaje|enviaste|deine nachricht|du hast gesendet|sua mensagem|você enviou)\b/i
-const OTHER_MESSAGE_LABEL_RE = /\b(message de |message from |mensaje de |mensagem de |nachricht von )/i
+const END_ALIGNMENTS = new Set(["flex-end", "end", "flow-end"])
 
 /**
  * Heuristically determine whether a message row was sent by the current user.
@@ -217,25 +217,22 @@ const OTHER_MESSAGE_LABEL_RE = /\b(message de |message from |mensaje de |mensage
  */
 function isSentByCurrentUser(element, window) {
 	// Strong signal: aria-labels on action buttons often include "your message"/localized equivalent.
-	let sawOtherLabel = false
 	for(const el of element.querySelectorAll("[aria-label]")) {
 		const label = el.getAttribute("aria-label") || ""
 		if(OWN_MESSAGE_LABEL_RE.test(label)) return true
-		if(OTHER_MESSAGE_LABEL_RE.test(label)) sawOtherLabel = true
 	}
-	if(sawOtherLabel) return false
 
 	// Text signal: some layouts include "You sent"/localized marker.
 	const text = (element.textContent || "").replace(/\s+/g, " ").trim()
 	if(/\b(you sent|vous avez envoyé)\b/i.test(text.slice(0, 120))) return true
 
-	// Layout signal: right-aligned content (flex-end / self-end / auto margin).
+	// Layout signal: right-aligned content (flex-end / flow-end / self-end / auto margin).
+	// Checked before the "message from" label: in French, own rows also say "message de <me>".
 	const queue = [{ node: element, depth: 0 }]
 	while(queue.length > 0) {
 		const { node, depth } = queue.shift()
 		const style = window.getComputedStyle(node)
-		if(style.justifyContent === "flex-end" || style.justifyContent === "end") return true
-		if(style.alignSelf === "flex-end" || style.alignSelf === "end") return true
+		if(END_ALIGNMENTS.has(style.justifyContent) || END_ALIGNMENTS.has(style.alignSelf)) return true
 		if(style.marginLeft === "auto" && style.marginRight !== "auto") return true
 		if(depth < 10) {
 			for(const child of node.children) queue.push({ node: child, depth: depth + 1 })
@@ -254,15 +251,47 @@ function isSentByCurrentUser(element, window) {
  * @param {Window}          window
  * @returns {Element|undefined}
  */
+/**
+ * @param {Element} element
+ * @returns {boolean}
+ */
+function hasMessageContent(element) {
+	return Boolean(element.querySelector("[role=none], [role=presentation]"))
+}
+
+/**
+ * Instagram groups consecutive messages from the same sender in one row wrapper.
+ * Split such a wrapper into its individual message units so one unsent message
+ * does not hide the others. Direct children of the container stay single units.
+ *
+ * @param {Element} innerContainer
+ * @returns {Element[]}
+ */
+function getMessageUnits(innerContainer) {
+	const units = []
+	for(const row of innerContainer.children) {
+		if(isRow(row)) {
+			units.push(row)
+			continue
+		}
+		const children = [...row.children].filter(hasMessageContent)
+		if(children.length > 0) {
+			units.push(...children)
+		} else {
+			units.push(row)
+		}
+	}
+	return units
+}
+
 function getFirstVisibleMessage(root, abortController, window) {
 	const innerContainer = getMessagesInnerContainer(root)
-	const candidates = [...innerContainer.children]
+	const candidates = getMessageUnits(innerContainer)
 		.filter(element => {
 			if(element.hasAttribute(IGNORED_ATTRIBUTE) || element.hasAttribute(UNSENT_ATTRIBUTE)) {
 				return false
 			}
-			const hasMessageContent = element.querySelector("[role=none]") || element.querySelector("[role=presentation]")
-			return Boolean(hasMessageContent) && isSentByCurrentUser(element, window)
+			return hasMessageContent(element) && isSentByCurrentUser(element, window)
 		})
 		.reverse()
 	for(const element of candidates) {

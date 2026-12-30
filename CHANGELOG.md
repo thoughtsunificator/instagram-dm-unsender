@@ -28,3 +28,6 @@ Shown in the "What's new" panel of the userscript.
 - Stopping a run removes the in-progress badge instead of marking the message as failed
 - Child workflow status and metrics now show in the UI: loading pages, page counts, retries and workflow state (`loading`, `unsending`, `backoff`, then `done`/`aborted`/`error`). Debug state includes the retry count and workflow state
 - Add a live two-account e2e runner (`npm run test:e2e:live`) with two persistent browser profiles, optional automatic login, sender/receiver checks and failure artifacts for both sides
+- Fix live unsend failures: detect own messages by `flow-end` layout and localized `message de` labels, handle duplicated menu labels, avoid picking the actions menu as the confirmation dialog, and accept short threads where content fits the viewport
+- Handle grouped consecutive messages and reused row wrappers without hiding remaining messages, and treat an emptied connected row wrapper (including our own badge) as unsent
+- Poll for Instagram to remove the message after confirmation instead of one fixed 1.5 s delay, and allow up to 15 s for newly sent messages to confirm
