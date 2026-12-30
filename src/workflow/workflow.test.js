@@ -54,6 +54,41 @@ test("withBackoff does not retry once aborted", async t => {
 	t.is(attempts, 1)
 })
 
+test("withBackoff counts retries and total backoff time", async t => {
+	const workflow = new Workflow()
+	let attempts = 0
+	const result = await workflow.withBackoff(() => {
+		attempts++
+		if(attempts < 3) {
+			throw new Error("not yet")
+		}
+		return Promise.resolve("ok")
+	}, { retries: 3, baseMs: 10 })
+	t.is(result, "ok")
+	t.is(workflow.metrics.counters.retry, 2)
+	t.is(workflow.metrics.counters.backoffMs, 30)
+})
+
+test("runChild forwards the status and metrics of a child workflow", async t => {
+	const parent = new Workflow()
+	const statuses = []
+	const metrics = []
+	parent.on("status", text => statuses.push(text))
+	parent.on("metrics", metric => metrics.push([metric.type, metric.name, metric.value]))
+	const child = new Workflow()
+	child.run = function() {
+		this.setStatus("child working")
+		this.metrics.count("pageLoaded")
+		this.metrics.setState("loading")
+		return Promise.resolve(42)
+	}
+	t.is(await parent.runChild(child), 42)
+	t.deepEqual(statuses, ["child working"])
+	t.deepEqual(metrics, [["counter", "pageLoaded", 1], ["state", "loading", "loading"]])
+	t.is(parent.metrics.counters.pageLoaded, 1)
+	t.is(parent.metrics.state, "loading")
+})
+
 test("metrics count and emit", t => {
 	const workflow = new Workflow()
 	const seen = []

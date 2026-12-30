@@ -102,10 +102,42 @@ Workflow.prototype.withBackoff = async function(task, { retries = 3, baseMs = 30
 				throw error
 			}
 			const delay = backoffDelay(attempt, baseMs, maxMs)
+			this.metrics.count("retry")
+			this.metrics.count("backoffMs", delay)
 			this.setStatus(t("workflow.retrying", { seconds: (delay / 1000).toFixed(0), attempt, retries }))
 			await sleep(delay, this.abortController.signal)
 		}
 	}
+}
+
+/**
+ * Attaches a child workflow so that its status and metrics also appear on this workflow.
+ * Child counters are mirrored on this workflow's metrics; parent listeners see every event.
+ *
+ * @param {Workflow} child
+ * @returns {Workflow} the child
+ */
+Workflow.prototype.attachChild = function(child) {
+	child.on("status", text => this.setStatus(text))
+	child.on("metrics", metric => {
+		if(metric.type === "counter") {
+			this.metrics.counters[metric.name] = metric.value
+		} else if(metric.type === "state") {
+			this.metrics.state = metric.name
+		}
+		this.emit("metrics", metric)
+	})
+	return child
+}
+
+/**
+ * Attaches a child workflow and runs it. Its status and metrics are forwarded to this workflow.
+ *
+ * @param {Workflow} child
+ * @returns {Promise<any>} the child result
+ */
+Workflow.prototype.runChild = function(child) {
+	return this.attachChild(child).run()
 }
 
 /**

@@ -40,6 +40,14 @@ test("OSD setStatus updates the status line and remove removes the UI", t => {
 	t.is(t.context.document.getElementById("idmu-overlay"), null)
 })
 
+test("OSD setState records the workflow state on the menu root", t => {
+	const osd = createOSD(t)
+	osd.setState("unsending")
+	t.is(t.context.document.getElementById("idmu-root").dataset.idmuState, "unsending")
+	osd.setState(null)
+	t.is(t.context.document.getElementById("idmu-root").dataset.idmuState, "")
+})
+
 test("OSD shows the run counts and toggles the What's new panel", t => {
 	const osd = createOSD(t)
 	t.is(osd.progressElement.textContent, "0 unsent · 0 failed")

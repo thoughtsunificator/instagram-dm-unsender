@@ -24,6 +24,7 @@ function UnsendFeature(window) {
 	this.thread = null
 	this.osd = null
 	this.workflow = null
+	this.lastWorkflowState = null
 	this.debugLog = new DebugLog()
 	this.navigation.on("enter", thread => this.onEnterThread(thread))
 	this.navigation.on("leave", () => this.onLeaveThread())
@@ -109,6 +110,9 @@ UnsendFeature.prototype.run = function() {
 		if(metric.type === "counter" && (metric.name === "unsent" || metric.name === "failures")) {
 			osd.setProgress({ unsent: workflow.metrics.counters.unsent ?? 0, failures: workflow.metrics.counters.failures ?? 0 })
 		}
+		if(metric.type === "state") {
+			osd.setState(metric.name)
+		}
 		this.debugLog.debug("Workflow metric", metric)
 	})
 	osd.setProgress({ unsent: 0, failures: 0 })
@@ -118,6 +122,7 @@ UnsendFeature.prototype.run = function() {
 	})
 	workflow.on("end", result => {
 		osd.setRunning(false)
+		this.lastWorkflowState = workflow.metrics.state
 		this.debugLog.info("Workflow ended", result)
 		if(this.workflow === workflow) {
 			this.workflow = null
@@ -146,10 +151,12 @@ UnsendFeature.prototype.installTestApi = function() {
 		isRunning: () => self.isRunning(),
 		getState: () => ({
 			running: self.isRunning(),
+			state: self.lastWorkflowState,
 			status: self.osd?.statusElement?.textContent || null,
 			progress: self.osd?.progressElement?.textContent || null,
 			unsent: self.workflow?.metrics?.counters?.unsent ?? 0,
 			failures: self.workflow?.metrics?.counters?.failures ?? 0,
+			retries: self.workflow?.metrics?.counters?.retry ?? 0,
 		}),
 		waitForEnd: (timeoutMs = 30000) => new Promise((resolve, reject) => {
 			const start = Date.now()

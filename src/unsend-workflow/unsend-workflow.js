@@ -52,13 +52,13 @@ UnsendWorkflow.prototype.run = async function() {
 	try {
 		this.clearIgnoreMarkers()
 		this.thread.dismissStaleOverlays()
-		await new LoadMessages(this.thread.messagesWrapper, this.abortController).run()
+		await this.runChild(new LoadMessages(this.thread.messagesWrapper, this.abortController))
 		for(let attempt = 0; attempt <= this.options.rescanAttempts; attempt++) {
 			if(attempt > 0) {
 				this.setStatus(t("workflow.noMessagesRetry", { attempt, max: this.options.rescanAttempts }))
 				await this.wait(this.options.rescanDelayMs)
 				this.clearIgnoreMarkers()
-				await new LoadMessages(this.thread.messagesWrapper, this.abortController).run()
+				await this.runChild(new LoadMessages(this.thread.messagesWrapper, this.abortController))
 			}
 			await this.unsendAll()
 			if(this.metrics.counters.unsent > 0) {
@@ -75,6 +75,7 @@ UnsendWorkflow.prototype.run = async function() {
 	}
 	result.unsent = this.metrics.counters.unsent ?? 0
 	result.failures = this.metrics.counters.failures ?? 0
+	this.metrics.setState(result.outcome)
 	this.setStatus(summary(result))
 	this.emit("end", result)
 	return result
@@ -116,10 +117,11 @@ UnsendWorkflow.prototype.unsendAll = async function() {
 		await this.pace()
 		const nextIndex = (this.metrics.counters.unsent ?? 0) + 1
 		badgeMessage(message.root, nextIndex, "active")
+		this.metrics.setState("unsending")
 		this.setStatus(t("workflow.unsending", { count: this.metrics.counters.unsent ?? 0 }))
 		try {
-			await new MessageUnsend(message, this.abortController).run()
-			await new MessageValidateUnsend(message, this.abortController).run()
+			await this.runChild(new MessageUnsend(message, this.abortController))
+			await this.runChild(new MessageValidateUnsend(message, this.abortController))
 			badgeMessage(message.root, nextIndex, "done")
 			this.lastUnsendAt = Date.now()
 			consecutiveFailures = 0
@@ -138,6 +140,7 @@ UnsendWorkflow.prototype.unsendAll = async function() {
 			message.clearIgnored()
 			const base = error.name === "LateFailureWorkflowError" ? this.options.rateLimitBackoffMs : this.options.failureBackoffMs
 			const delay = backoffDelay(consecutiveFailures, base, this.options.backoffMaxMs)
+			this.metrics.setState("backoff")
 			console.debug(`UnsendWorkflow: ${error.name} (${consecutiveFailures} in a row), backing off ${delay}ms`, error)
 			this.setStatus(t("workflow.failedRetry", { failures: consecutiveFailures, max: this.options.maxConsecutiveFailures, seconds: (delay / 1000).toFixed(0) }))
 			await this.wait(delay)

@@ -21,12 +21,14 @@ LoadMessages.prototype.constructor = LoadMessages
  */
 LoadMessages.prototype.run = async function() {
 	let pages = 0
+	this.metrics.setState("loading")
 	for(;;) {
 		this.throwIfAborted()
 		this.setStatus(t("workflow.loadingNextPage"))
 		const done = await this.withBackoff(() => this.messagesWrapper.loadMore(this.abortController), { retries: 2, baseMs: 2000 })
 		if(done) {
 			this.setStatus(t("workflow.allPagesLoaded", { pages }))
+			this.metrics.setState(null)
 			return pages
 		}
 		pages++

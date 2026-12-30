@@ -88,6 +88,15 @@ OSD.prototype.setStatus = function(text) {
 	this.statusElement.textContent = text
 }
 
+/**
+ * Records the current workflow state on the menu root for styling/debugging
+ *
+ * @param {string|null} state
+ */
+OSD.prototype.setState = function(state) {
+	this.root.dataset.idmuState = state || ""
+}
+
 OSD.prototype.setProgress = function({ unsent, failures }) {
 	this.progressElement.textContent = t("ui.progress", { unsent, failures })
 }

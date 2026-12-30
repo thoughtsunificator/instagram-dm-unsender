@@ -70,6 +70,22 @@ test("UnsendWorkflow stop aborts the run", async t => {
 	t.is(result.unsent, 0)
 })
 
+test("UnsendWorkflow forwards child status and page metrics while loading", async t => {
+	const { thread } = createThread(t)
+	let loads = 0
+	thread.messagesWrapper.loadMore = () => Promise.resolve(++loads > 1)
+	const workflow = new UnsendWorkflow(thread, FAST)
+	const statuses = []
+	const metricNames = []
+	workflow.on("status", text => statuses.push(text))
+	workflow.on("metrics", metric => metricNames.push(metric.name))
+	const result = await workflow.run()
+	t.true(statuses.some(text => text.startsWith("All pages loaded")))
+	t.true(metricNames.includes("pageLoaded"))
+	t.is(workflow.metrics.counters.pageLoaded, 1)
+	t.is(workflow.metrics.state, result.outcome)
+})
+
 test("UnsendWorkflow keeps the scan position after an unsend", async t => {
 	const { thread } = createThread(t)
 	thread.messagesWrapper.lastScrollTop = 123
@@ -84,7 +100,7 @@ test("UnsendWorkflow keeps the scan position after an unsend", async t => {
 	t.is(positionAtUnsent, 123)
 })
 
-test("UnsendWorkflow labels the removal-order badge in the page language", async t => {
+test.serial("UnsendWorkflow labels the removal-order badge in the page language", async t => {
 	setLocale("fr")
 	try {
 		const { thread, root } = createThread(t, { count: 0 })
