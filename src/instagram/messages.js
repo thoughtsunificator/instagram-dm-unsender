@@ -1,3 +1,5 @@
+import { catalogs } from "../i18n/locales/index.js"
+
 export {
 	UNSEND_TEXT_VARIANTS,
 	MORE_OPTIONS_LABELS,
@@ -11,8 +13,10 @@ export {
  * Matching is an exact, case-insensitive comparison of the whole menu entry, so an unknown or wrong
  * label only means the item is not found (the message is skipped), never that another item is clicked.
  * Add the label of any missing language here. Entries marked (unverified) were not checked on a live account.
+ * The `instagram.unsend` key of every UI catalog is also included, so CrowdTranslate contributors
+ * can add a language without editing this file.
  */
-const UNSEND_TEXT_VARIANTS = [
+const BASE_UNSEND_TEXT_VARIANTS = [
 	"unsend",            // English
 	"annulla invio",     // Italian
 	"retirar",           // Portuguese
@@ -40,7 +44,7 @@ const UNSEND_TEXT_VARIANTS = [
  * The button is also found without any of them (see findActionButton), so a missing word only costs a fallback lookup.
  * Entries marked (unverified) were not checked on a live account.
  */
-const MORE_OPTIONS_LABELS = [
+const BASE_MORE_OPTIONS_LABELS = [
 	"more options",
 	"More",
 	"options",
@@ -60,31 +64,23 @@ const MORE_OPTIONS_LABELS = [
 ]
 
 /**
- * Selectors of the "..." (more options) button, built from the localized words above.
- * Single quotes are escaped so that a label can be written as is.
- */
-const LABEL_PATTERNS = [
-	"[aria-label^='See more options for message']",
-	...MORE_OPTIONS_LABELS.map(label => `[aria-label*='${label.replace(/'/g, "\\'")}']`),
-]
-
-/**
  * Words of a non-destructive dialog button (cancel, close...), one per UI language.
  * Used to dismiss a stale dialog and to avoid confirming a destructive action by mistake.
  */
-const CANCEL_TEXT_VARIANTS = [
+const BASE_CANCEL_TEXT_VARIANTS = [
 	"cancel", "annuler", "annulla", "abbrechen", "cancelar", "anuluj", "iptal",
 	"취소", "キャンセル", "取消", "close", "fermer", "chiudi", "cerrar", "fechar",
 	"schließen", "zamknij", "sluiten", "kapat", "закрыть", "отмена", "닫기", "关闭",
 ]
 
 /**
- * @param {string|null} text
- * @returns {boolean} true when text is (or contains) a cancel/close label
+ * @param {string} key
+ * @returns {string[]} non-empty label values of this key in every loaded catalog
  */
-function isCancelText(text) {
-	const normalized = normalizeText(text)
-	return CANCEL_TEXT_VARIANTS.some(label => normalized === label || normalized.includes(label))
+function catalogLabels(key) {
+	return Object.values(catalogs)
+		.map(catalog => catalog?.[key])
+		.filter(label => typeof label === "string" && label.trim() !== "")
 }
 
 /**
@@ -93,4 +89,37 @@ function isCancelText(text) {
  */
 function normalizeText(text) {
 	return (text ?? "").normalize("NFC").replace(/[‘’]/g, "'").replace(/\s+/g, " ").trim().toLocaleLowerCase()
+}
+
+const UNSEND_TEXT_VARIANTS = [...new Set([
+	...BASE_UNSEND_TEXT_VARIANTS,
+	...catalogLabels("instagram.unsend").map(normalizeText),
+])]
+
+const MORE_OPTIONS_LABELS = [...new Set([
+	...BASE_MORE_OPTIONS_LABELS,
+	...catalogLabels("instagram.moreOptions"),
+])]
+
+/**
+ * Selectors of the "..." (more options) button, built from the localized words above.
+ * Single quotes are escaped so that a label can be written as is.
+ */
+const LABEL_PATTERNS = [
+	"[aria-label^='See more options for message']",
+	...MORE_OPTIONS_LABELS.map(label => `[aria-label*='${label.replace(/'/g, "\\'")}']`),
+]
+
+const CANCEL_TEXT_VARIANTS = [...new Set([
+	...BASE_CANCEL_TEXT_VARIANTS,
+	...catalogLabels("instagram.cancel").map(normalizeText),
+])]
+
+/**
+ * @param {string|null} text
+ * @returns {boolean} true when text is (or contains) a cancel/close label
+ */
+function isCancelText(text) {
+	const normalized = normalizeText(text)
+	return CANCEL_TEXT_VARIANTS.some(label => normalized === label || normalized.includes(label))
 }

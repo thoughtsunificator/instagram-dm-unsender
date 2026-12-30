@@ -54,4 +54,8 @@ export const fr = {
 	"summary.done": { one: "Terminé. {count} message retiré.", other: "Terminé. {count} messages retirés." },
 	"summary.aborted": { one: "Interrompu. {count} message retiré.", other: "Interrompu. {count} messages retirés." },
 	"summary.errored": { one: "Erreur. {count} message retiré.", other: "Erreur. {count} messages retirés." },
+
+	"instagram.unsend": "Retirer",
+	"instagram.cancel": "Annuler",
+	"instagram.moreOptions": "Plus d'options",
 }

@@ -10,6 +10,8 @@
     "test:debug": "concurrently --kill-others --passthrough-arguments --raw 'ava debug --config ava.config.js {@}' 'node inspect 127.0.0.1:9229' --",
     "start": "rollup --config rollup.userscript.config.js --environment BUILD:development --watch",
     "build": "rollup --config rollup.userscript.config.js --environment BUILD:production",
+    "i18n:export": "node scripts/i18n-crowdtranslate.mjs export",
+    "i18n:import": "node scripts/i18n-crowdtranslate.mjs import",
     "lint:ecmascript": "eslint",
     "prepare": "husky install",
     		"test:e2e:capture": "node test/e2e/capture-snapshot.mjs",

@@ -57,4 +57,8 @@ export const en = {
 	"summary.done": { one: "Done. {count} message unsent.", other: "Done. {count} messages unsent." },
 	"summary.aborted": { one: "Aborted. {count} message unsent.", other: "Aborted. {count} messages unsent." },
 	"summary.errored": { one: "Errored. {count} message unsent.", other: "Errored. {count} messages unsent." },
+
+	"instagram.unsend": "Unsend",
+	"instagram.cancel": "Cancel",
+	"instagram.moreOptions": "More options",
 }

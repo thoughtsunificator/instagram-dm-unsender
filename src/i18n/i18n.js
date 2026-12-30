@@ -1,15 +1,16 @@
 /** @module i18n Translates IDMU's own strings into the language of the page, falling back to English */
 
-import { en } from "./locales/en.js"
-import { fr } from "./locales/fr.js"
+import { catalogs } from "./locales/index.js"
 
 export { t, setLocale, resolveLocale, currentLocale, LOCALES, FALLBACK_LOCALE }
+
+const en = catalogs.en
 
 /**
  * Catalogs by locale. Adding a language means adding a file in ./locales/ and an entry here.
  * Every key of `en` is the source of truth: a missing key in another catalog falls back to English.
  */
-const LOCALES = { en, fr }
+const LOCALES = catalogs
 
 const FALLBACK_LOCALE = "en"
 
@@ -21,11 +22,11 @@ let forcedLocale = null
  * "fr-CA" tries "fr-ca" then "fr", "zh-Hant-TW" tries "zh-hant-tw", "zh-hant", then "zh".
  *
  * @param {string[]} candidates - Language tags, by order of preference
- * @param {object}   [catalogs=LOCALES]
+ * @param {object}   [catalogMap=LOCALES]
  * @returns {string} key of the matching catalog, FALLBACK_LOCALE when none matches
  */
-function resolveLocale(candidates, catalogs = LOCALES) {
-	const available = new Map(Object.keys(catalogs).map(key => [key.toLowerCase(), key]))
+function resolveLocale(candidates, catalogMap = LOCALES) {
+	const available = new Map(Object.keys(catalogMap).map(key => [key.toLowerCase(), key]))
 	for(const candidate of candidates) {
 		if(typeof candidate !== "string" || candidate === "") {
 			continue
