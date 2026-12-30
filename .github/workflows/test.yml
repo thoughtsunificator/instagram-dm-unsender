@@ -4,9 +4,31 @@ on:
   push:
     branches:
       - master
+    paths-ignore:
+      - "**.md"
+      - "documentation/**"
+      - "LICENSE"
+      - "preview.gif"
+      - "data/dom-lokups/**"
+      - ".editorconfig"
+      - ".gitignore"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/FUNDING.yml"
+      - "tags"
   pull_request:
     branches:
       - master
+    paths-ignore:
+      - "**.md"
+      - "documentation/**"
+      - "LICENSE"
+      - "preview.gif"
+      - "data/dom-lokups/**"
+      - ".editorconfig"
+      - ".gitignore"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/FUNDING.yml"
+      - "tags"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
